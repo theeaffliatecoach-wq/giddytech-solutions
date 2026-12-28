@@ -42,15 +42,13 @@ export default function CommandTerminal() {
 
   useEffect(() => {
     let timer: number;
-    if (reducedMotion) {
-      timer = window.setTimeout(() => {
-        setTyped(current.command);
-        setPhase("output");
-      }, 0);
-      return () => window.clearTimeout(timer);
-    }
     if (phase === "typing") {
-      if (typed.length < current.command.length) {
+      if (reducedMotion) {
+        timer = window.setTimeout(() => {
+          setTyped(current.command);
+          setPhase("executing");
+        }, 0);
+      } else if (typed.length < current.command.length) {
         timer = window.setTimeout(() => setTyped(current.command.slice(0, typed.length + 1)), 34);
       } else {
         timer = window.setTimeout(() => setPhase("executing"), 260);
