@@ -19,3 +19,14 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr}.codecard{max-width:620px;width:100%;justify-self:center}.heading{align-items:start;flex-direction:column;gap:15px}.grid{grid-template-columns:repeat(2,1fr)}.project{grid-template-columns:1fr}.art{min-height:270px}.capinner{align-items:start;flex-direction:column}.contact{grid-template-columns:1fr;gap:25px}.steps{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.header{height:70px;padding:0 5%}.header nav{gap:0}.header nav>a:not(.navbutton){display:none}.navbutton{font-size:11px;padding:10px}.wrap{width:90%}.hero{padding:60px 0}.hero h1{font-size:45px;letter-spacing:-2.5px}.codecard{height:320px;padding:17px}.codecard pre{font-size:10px}.section{padding:70px 0}.heading h2,.capinner h2{font-size:36px}.grid,.steps{grid-template-columns:1fr}.service{min-height:0}.service p{min-height:0}.projectbody{padding:25px 20px}.facts{grid-template-columns:1fr}.contact{padding:32px 24px;margin-top:60px;margin-bottom:60px}.contact h2{font-size:38px}.footer{align-items:flex-start;flex-direction:column}.stripinner{padding:20px 0;justify-content:flex-start}.stripinner b{margin-right:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.case-details{margin:22px 0 18px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.case-details h4{font:700 13px Manrope;margin:0 0 10px}
+.case-details ul{padding-left:18px;margin:0;color:var(--muted);font-size:11px;line-height:1.85}
+.case-details p{font-size:10px!important;line-height:1.7!important;color:#7d899b!important;margin:12px 0 0}
+.case-details p b{color:var(--ink)}
+.project-secondary{margin-top:20px}
+.nexus-art{background:linear-gradient(145deg,#172b49,#183c55)}
+.contact-details{display:grid;justify-items:start;gap:14px}
+.contact-phone,.contact-github{font-size:12px;font-weight:700;color:white;text-decoration:underline;text-underline-offset:4px}
+.contact-details small{font-size:10px;line-height:1.7;color:#d8e5ff;max-width:310px}
