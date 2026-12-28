@@ -582,5 +582,36 @@ main > :not(.code-atmosphere) {
   .header, .strip, .service, .project, .capabilities, .footer { backdrop-filter: blur(4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .code-atmosphere { display: none; }
+  /* Keep the technical backdrop visible as a still frame; only stop movement. */
+  .code-atmosphere { display: block; }
+}
+
+
+/* High-contrast fallback and visibility safeguards for the canvas atmosphere. */
+.code-atmosphere {
+  z-index: 0;
+  opacity: 1;
+  visibility: visible;
+  isolation: isolate;
+}
+.code-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 22%, rgb(28 103 224 / 23%), transparent 43%),
+    radial-gradient(ellipse at 83% 68%, rgb(37 89 190 / 20%), transparent 46%),
+    repeating-linear-gradient(0deg, transparent 0 47px, rgb(117 164 230 / 8%) 48px, transparent 49px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgb(117 164 230 / 8%) 48px, transparent 49px);
+}
+.code-atmosphere canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-atmosphere::before { animation: none !important; }
 }
