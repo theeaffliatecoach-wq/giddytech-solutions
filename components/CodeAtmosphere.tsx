@@ -48,6 +48,7 @@ export default function CodeAtmosphere() {
     let elapsed = 0;
 
     const particles: Particle[] = [];
+    let rain: { x: number; y: number; speed: number; chars: string[] }[] = [];
     const count = Math.min(105, Math.max(55, Math.floor(window.innerWidth / 13)));
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -68,6 +69,11 @@ export default function CodeAtmosphere() {
       canvas.style.width = width + "px";
       canvas.style.height = height + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const columns = Math.ceil(width / 54);
+      rain = Array.from({ length: columns }, (_, i) => ({
+        x: i * 54 + 8, y: Math.random() * height, speed: .018 + Math.random() * .045,
+        chars: Array.from({ length: 9 }, () => glyphs[Math.floor(Math.random() * glyphs.length)]),
+      }));
     };
 
     const onScroll = () => { scroll = window.scrollY; };
@@ -95,13 +101,13 @@ export default function CodeAtmosphere() {
         ctx.fillStyle = g;
         ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
       };
-      glow(width * (.18 + pointerX * .035), height * (.27 + pointerY * .025) + parallax * .3, Math.max(width * .42, 300), "rgba(30, 91, 190, .17)");
-      glow(width * (.83 - pointerX * .025), height * .72 - parallax * .25, Math.max(width * .38, 280), "rgba(33, 75, 157, .13)");
+      glow(width * (.18 + pointerX * .035), height * (.27 + pointerY * .025) + parallax * .3, Math.max(width * .42, 300), "rgba(30, 105, 225, .25)");
+      glow(width * (.83 - pointerX * .025), height * .72 - parallax * .25, Math.max(width * .38, 280), "rgba(45, 91, 195, .21)");
 
       // Fine technical grid with a slow perspective drift.
       ctx.save();
       ctx.translate(pointerX * -7, (elapsed * .006 + parallax * .2) % 48);
-      ctx.strokeStyle = "rgba(110, 157, 226, .075)";
+      ctx.strokeStyle = "rgba(110, 157, 226, .11)";
       ctx.lineWidth = 1;
       for (let x = -48; x < width + 48; x += 48) {
         ctx.beginPath(); ctx.moveTo(x, -48); ctx.lineTo(x, height + 48); ctx.stroke();
@@ -135,7 +141,7 @@ export default function CodeAtmosphere() {
           const distance = Math.sqrt(dx * dx + dy * dy);
           const limit = 135 * Math.min(a.p.z, b.p.z);
           if (distance < limit) {
-            const alpha = (1 - distance / limit) * .22;
+            const alpha = (1 - distance / limit) * .34;
             ctx.strokeStyle = `rgba(94, 157, 255, ${alpha})`;
             ctx.lineWidth = .65;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
@@ -147,7 +153,7 @@ export default function CodeAtmosphere() {
         const pulse = .65 + Math.sin(elapsed * .0014 + point.p.phase) * .35;
         ctx.beginPath();
         ctx.arc(point.x, point.y, point.p.radius * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(151, 195, 255, ${.22 + point.p.z * .45})`;
+        ctx.fillStyle = `rgba(164, 205, 255, ${.34 + point.p.z * .55})`;
         ctx.shadowColor = "rgba(75, 145, 255, .9)";
         ctx.shadowBlur = 9 * point.p.z;
         ctx.fill();
@@ -162,7 +168,7 @@ export default function CodeAtmosphere() {
         const yBase = ((i * 117 + elapsed * (.012 + (i % 3) * .004) + parallax * .45) % (height + 180)) - 70;
         const x = lane + Math.sin(elapsed * .00035 + i) * 22 + pointerX * (i % 2 ? -12 : 12);
         const fade = Math.min(1, yBase / 95, (height - yBase) / 95);
-        ctx.fillStyle = `rgba(123, 174, 245, ${Math.max(.025, .12 * fade)})`;
+        ctx.fillStyle = `rgba(139, 188, 255, ${Math.max(.06, .25 * fade)})`;
         ctx.fillText(line, x, yBase);
       });
 
@@ -171,15 +177,41 @@ export default function CodeAtmosphere() {
         const x = width * (.08 + ((i *  .173) % .84)) + Math.sin(elapsed * .00022 + i * 1.7) * 24 + pointerX * (i % 2 ? 18 : -18);
         const y = height * (.12 + ((i * .237) % .78)) + Math.cos(elapsed * .00025 + i) * 18 + parallax * (.35 + (i % 3) * .12);
         ctx.font = `${15 + (i % 3) * 4}px ui-monospace, monospace`;
-        ctx.fillStyle = `rgba(112, 169, 250, ${.10 + (Math.sin(elapsed * .001 + i) + 1) * .045})`;
+        ctx.fillStyle = `rgba(130, 185, 255, ${.22 + (Math.sin(elapsed * .001 + i) + 1) * .09})`;
         ctx.fillText(glyph, x, y);
       });
+
+      // Cascading syntax rain: each column has its own velocity and character trail.
+      if (!reduceMotion) {
+        ctx.textBaseline = "top";
+        rain.forEach((column, i) => {
+          column.y += column.speed * dt;
+          if (column.y > height + 180) {
+            column.y = -Math.random() * 260;
+            column.speed = .018 + Math.random() * .045;
+            column.chars = Array.from({ length: 9 }, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+          }
+          column.chars.forEach((char, j) => {
+            const y = column.y - j * 19;
+            if (y < -20 || y > height + 20) return;
+            const alpha = (1 - j / column.chars.length) * (j === 0 ? .62 : .24);
+            ctx.font = j === 0 ? "bold 13px ui-monospace, monospace" : "11px ui-monospace, monospace";
+            ctx.fillStyle = j === 0
+              ? `rgba(188, 220, 255, ${alpha})`
+              : `rgba(92, 158, 255, ${alpha})`;
+            ctx.shadowColor = j === 0 ? "rgba(104, 170, 255, .9)" : "transparent";
+            ctx.shadowBlur = j === 0 ? 12 : 0;
+            ctx.fillText(char, column.x + Math.sin(elapsed * .0007 + i) * 3, y);
+          });
+        });
+        ctx.shadowBlur = 0;
+      }
 
       // A scanning beam gives the scene a live, instrument-panel quality.
       const scanY = (elapsed * .035 + parallax * .7) % (height + 180) - 90;
       const beam = ctx.createLinearGradient(0, scanY - 55, 0, scanY + 55);
       beam.addColorStop(0, "rgba(80, 145, 255, 0)");
-      beam.addColorStop(.5, "rgba(80, 145, 255, .055)");
+      beam.addColorStop(.5, "rgba(80, 155, 255, .10)");
       beam.addColorStop(1, "rgba(80, 145, 255, 0)");
       ctx.fillStyle = beam;
       ctx.fillRect(0, scanY - 55, width, 110);
