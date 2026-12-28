@@ -287,3 +287,44 @@ a:focus-visible { outline: 3px solid #a9c5ff; outline-offset: 4px; border-radius
   .terminal-top { gap: 9px; padding-inline: 12px; font-size: 10px; }
   .terminal-foot { font-size: 8px; }
 }
+
+
+/* Interactive decision-path controls for the workflow terminal. */
+.terminal-branch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 25px;
+}
+.terminal-branch-controls button {
+  appearance: none;
+  border: 1px solid #405675;
+  border-radius: 6px;
+  padding: 10px 13px;
+  background: #122238;
+  color: #d5e2f5;
+  font: 600 12px 'DM Sans', Arial, sans-serif;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.terminal-branch-controls button:hover {
+  border-color: #8eaff0;
+  transform: translateY(-2px);
+}
+.terminal-branch-controls button.active {
+  color: #fff;
+  border-color: #83aaff;
+  background: #244b85;
+  box-shadow: 0 0 0 2px rgb(131 170 255 / 12%);
+}
+.terminal-branch-controls button:focus-visible {
+  outline: 3px solid #a9c5ff;
+  outline-offset: 3px;
+}
+.terminal-output .terminal-success { color: #91e0b2; }
+.terminal-output .terminal-warn { color: #ffd09b; }
+.terminal-output .terminal-wait { color: #8297b4; }
+@media (max-width: 600px) {
+  .terminal-branch-controls { gap: 8px; }
+  .terminal-branch-controls button { flex: 1 1 auto; padding: 10px 9px; }
+}
