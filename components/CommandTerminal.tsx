@@ -1,35 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-type Branch = "clear" | "refine";
+type Stage = {
+  command: string;
+  output: string;
+  tone?: "success" | "warn" | "info";
+  label: string;
+};
 
-const workflows = {
-  clear: [
-    { command: '$servicesDefined = $true', output: "Required services have been identified." },
-    { command: '$needsExplicitlyStated = $true', output: "Business needs and success criteria are clear." },
-    { command: 'if ($servicesDefined -and $needsExplicitlyStated) {', output: "Conditions satisfied. Proceeding with the agreed scope." },
-    { command: '  Write-Output "BUSINESS SOLUTION CONFIRMED"', output: "BUSINESS SOLUTION CONFIRMED" },
-    { command: '}', output: "Scope is ready for implementation." }
-  ],
-  refine: [
-    { command: '$clientSatisfied = $false', output: "Review indicates that the solution needs refinement." },
-    { command: 'if (-not $clientSatisfied) {', output: "Improvement path selected." },
-    { command: '  Write-Output "STILL ROOM TO IMPROVE"', output: "STILL ROOM TO IMPROVE" },
-    { command: '  while (-not $clientSatisfied) { Improve-Solution }', output: "REVIEW  →  REFINE  →  VERIFY" },
-    { command: '  Write-Output "BEST BUSINESS SOLUTION CONFIRMED"', output: "BEST BUSINESS SOLUTION CONFIRMED" },
-    { command: '}', output: "Refinement cycle complete." }
-  ]
-} satisfies Record<Branch, { command: string; output: string }[]>;
+const stages: Stage[] = [
+  { label: "SCENARIO 01 · REQUIREMENTS ARE CLEAR", command: '$servicesDefined = $true', output: "Services have been identified.", tone: "info" },
+  { label: "SCENARIO 01 · REQUIREMENTS ARE CLEAR", command: '$needsExplicitlyStated = $true', output: "Business needs and success criteria are explicit.", tone: "info" },
+  { label: "SCENARIO 01 · EVALUATE CONDITION", command: 'if ($servicesDefined -and $needsExplicitlyStated) {', output: "TRUE — all required conditions are satisfied.", tone: "success" },
+  { label: "SCENARIO 01 · EXECUTE TRUE BRANCH", command: '  Write-Output "BUSINESS SOLUTION CONFIRMED"', output: "✓ BUSINESS SOLUTION CONFIRMED", tone: "success" },
+  { label: "SCENARIO 01 · CLOSE BLOCK", command: "}", output: "Scope confirmed. Ready to build, test and deliver.", tone: "success" },
+  { label: "SCENARIO 02 · REQUIREMENTS NEED WORK", command: '$clientSatisfied = $false', output: "Review feedback indicates there is still room to improve.", tone: "warn" },
+  { label: "SCENARIO 02 · EVALUATE ALTERNATIVE", command: 'if (-not $clientSatisfied) {', output: "FALSE — the solution needs another improvement cycle.", tone: "warn" },
+  { label: "SCENARIO 02 · EXECUTE ELSE PATH", command: '  Write-Output "STILL ROOM TO IMPROVE"', output: "STILL ROOM TO IMPROVE", tone: "warn" },
+  { label: "SCENARIO 02 · ITERATE", command: "  while (-not $clientSatisfied) {", output: "REVIEW  →  REFINE  →  VERIFY", tone: "info" },
+  { label: "SCENARIO 02 · CONFIRM ACCEPTANCE", command: "    $clientSatisfied = Test-Solution", output: "Acceptance criteria checked. Solution refined and verified.", tone: "info" },
+  { label: "SCENARIO 02 · COMPLETE", command: '  Write-Output "BEST BUSINESS SOLUTION CONFIRMED"', output: "✓ BEST BUSINESS SOLUTION CONFIRMED", tone: "success" },
+  { label: "SCENARIO 02 · CLOSE BLOCK", command: "}", output: "Both paths demonstrated. Restarting workflow…", tone: "info" }
+];
 
 export default function CommandTerminal() {
-  const [branch, setBranch] = useState<Branch>("clear");
-  const [step, setStep] = useState(0);
+  const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState("");
-  const [showOutput, setShowOutput] = useState(false);
+  const [phase, setPhase] = useState<"typing" | "executing" | "output" | "pause">("typing");
   const [reducedMotion, setReducedMotion] = useState(false);
-  const script = workflows[branch];
-  const current = script[step];
+  const current = stages[index];
+  const progress = useMemo(() => ((index + 1) / stages.length) * 100, [index]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,70 +41,55 @@ export default function CommandTerminal() {
   }, []);
 
   useEffect(() => {
-    if (!current) return;
-
+    let timer: number;
     if (reducedMotion) {
-      const timer = window.setTimeout(() => {
+      timer = window.setTimeout(() => {
         setTyped(current.command);
-        setShowOutput(true);
+        setPhase("output");
       }, 0);
       return () => window.clearTimeout(timer);
     }
-
-    if (typed.length < current.command.length) {
-      const timer = window.setTimeout(
-        () => setTyped(current.command.slice(0, typed.length + 1)),
-        19
-      );
-      return () => window.clearTimeout(timer);
+    if (phase === "typing") {
+      if (typed.length < current.command.length) {
+        timer = window.setTimeout(() => setTyped(current.command.slice(0, typed.length + 1)), 34);
+      } else {
+        timer = window.setTimeout(() => setPhase("executing"), 260);
+      }
+    } else if (phase === "executing") {
+      timer = window.setTimeout(() => setPhase("output"), 520);
+    } else if (phase === "output") {
+      timer = window.setTimeout(() => setPhase("pause"), 1250);
+    } else {
+      timer = window.setTimeout(() => {
+        setIndex((value) => (value + 1) % stages.length);
+        setTyped("");
+        setPhase("typing");
+      }, 480);
     }
-
-    if (!showOutput) {
-      const timer = window.setTimeout(() => setShowOutput(true), 280);
-      return () => window.clearTimeout(timer);
-    }
-
-    const timer = window.setTimeout(() => {
-      setStep((value) => (value + 1) % script.length);
-      setTyped("");
-      setShowOutput(false);
-    }, step === script.length - 1 ? 2300 : 850);
-
     return () => window.clearTimeout(timer);
-  }, [branch, current, reducedMotion, script.length, showOutput, step, typed]);
-
-  function selectBranch(next: Branch) {
-    setBranch(next);
-    setStep(0);
-    setTyped("");
-    setShowOutput(false);
-  }
+  }, [current.command, phase, reducedMotion, typed]);
 
   return (
-    <section className="terminal-section wrap" aria-label="Interactive illustration of the GiddyTech project workflow">
+    <section className="terminal-section wrap" aria-label="Automatically animated GiddyTech workflow demonstration">
       <div className="terminal-intro">
         <p className="eyebrow">FROM REQUIREMENTS TO RESULTS</p>
         <h2>Define the need.<br/><em>Engineer the solution.</em></h2>
-        <p>When the services and requirements are clear, the work can move forward. When they are not, the solution gets reviewed and refined until it meets the agreed need.</p>
-        <div className="terminal-branch-controls" aria-label="Choose a workflow scenario">
-          <button type="button" className={branch === "clear" ? "active" : ""} onClick={() => selectBranch("clear")}>Clear requirements</button>
-          <button type="button" className={branch === "refine" ? "active" : ""} onClick={() => selectBranch("refine")}>Needs refinement</button>
-        </div>
+        <p>Watch both decision paths run: clear requirements move into delivery; unclear or unsatisfactory results return for review, refinement and verification.</p>
+        <div className="terminal-cycle-note"><span className="cycle-pulse" /> AUTOMATED DEMONSTRATION <span>·</span> REPEATS CONTINUOUSLY</div>
       </div>
       <div className="terminal-window">
         <div className="terminal-top">
           <div className="terminal-lights"><i/><i/><i/></div>
           <span>PowerShell · GiddyTech workflow</span>
-          <span className="terminal-live"><b/> SIMULATED WORKFLOW</span>
+          <span className="terminal-live"><b/> LIVE SIMULATION</span>
         </div>
-        <div className="terminal-body" aria-live="polite" aria-atomic="false">
+        <div className="terminal-body" aria-live="off">
+          <div className="terminal-stage-label">{current.label}</div>
           <p className="terminal-path">PS C:\GiddyTech\Projects&gt;</p>
-          <p className="terminal-command"><span>PS&gt; </span>{typed}<i className="terminal-caret"/></p>
-          <div className="terminal-output">
-            {showOutput ? <span className={branch === "refine" && step < 4 ? "terminal-warn" : "terminal-success"}>✓ {current.output}</span> : <span className="terminal-wait">Processing workflow step...</span>}
-          </div>
-          <div className="terminal-progress"><span style={{ width: `${((step + 1) / script.length) * 100}%` }}/></div>
-          <div className="terminal-foot"><span>{branch === "clear" ? "DEFINE → CONFIRM → BUILD" : "REVIEW → REFINE → VERIFY"}</span><span>GIDDYTECH / 001</span></div>
+          <p className="terminal-command"><span>PS&gt; </span>{typed}<i className={phase === "typing" ? "terminal-caret" : "terminal-caret terminal-caret-idle"}/></p>
+          <div className="terminal-execution">{phase === "executing" ? <><span className="execution-spinner"/> Executing condition…</> : phase === "output" || phase === "pause" ? <span className={`terminal-${current.tone ?? "info"}`}>{current.output}</span> : <span className="terminal-wait">Waiting for command…</span>}</div>
+          <div className="terminal-progress"><span style={{ width: `${progress}%` }}/></div>
+          <div className="terminal-foot"><span>DEFINE → EVALUATE → IMPROVE → DELIVER</span><span>STEP {String(index + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}</span></div>
         </div>
       </div>
     </section>
