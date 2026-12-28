@@ -70,6 +70,13 @@ export default function Home() {
             <small className="disclaimer">Independent plugin project. OpenLP is a separate open-source project; this plugin is not an official OpenLP product.</small>
           </div>
         </article>
+        <article className="project project-secondary">
+          <div className="art nexus-art"><small>NEXUSOS / BUSINESS SYSTEMS</small><strong>Connect.<br/><em>Understand.</em><br/>Improve.</strong><small>INTEGRATION PLATFORM · IN DEVELOPMENT</small></div>
+          <div className="projectbody"><p className="eyebrow">ACTIVE DEVELOPMENT · CAPSTONE PROJECT</p><h3>NexusOS — Universal Business System Integration and Intelligence Platform</h3><p>A business systems integration and intelligence platform being developed to explore how operational data and connected applications can support more coherent business workflows.</p>
+            <div className="facts"><span><small>FOCUS</small><b>Systems integration</b></span><span><small>STACK</small><b>Next.js · NestJS</b></span><span><small>DATA</small><b>PostgreSQL</b></span></div>
+            <div className="case-details"><h4>Current engineering focus</h4><ul><li>Designing a modular web application and API architecture.</li><li>Building the backend around NestJS and PostgreSQL.</li><li>Planning integration and intelligence capabilities with clear system boundaries.</li></ul><p>This project is in development; no production deployment, customer adoption or business outcomes are claimed.</p></div>
+          </div>
+        </article>
         <div className="coming"><b>＋</b><span><strong>More case studies coming</strong><small>Additional projects will be added after their scope and outcomes have been verified.</small></span></div>
       </div></section>
 
