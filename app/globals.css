@@ -328,3 +328,110 @@ a:focus-visible { outline: 3px solid #a9c5ff; outline-offset: 4px; border-radius
   .terminal-branch-controls { gap: 8px; }
   .terminal-branch-controls button { flex: 1 1 auto; padding: 10px 9px; }
 }
+
+
+/* Continuous motion and scroll-triggered reveals. */
+.motion-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .72s cubic-bezier(.2,.7,.2,1), transform .72s cubic-bezier(.2,.7,.2,1);
+}
+.motion-reveal.motion-visible { opacity: 1; transform: translateY(0); }
+.service.motion-reveal:nth-child(3n + 2) { transition-delay: .08s; }
+.service.motion-reveal:nth-child(3n) { transition-delay: .16s; }
+.hero { position: relative; isolation: isolate; }
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+.hero::before {
+  width: 360px; height: 360px; right: -8%; top: 5%;
+  background: radial-gradient(circle, rgb(57 120 255 / 16%), transparent 68%);
+  animation: ambient-drift 11s ease-in-out infinite alternate;
+}
+.hero::after {
+  width: 240px; height: 240px; left: -12%; bottom: 0;
+  background: radial-gradient(circle, rgb(95 158 255 / 10%), transparent 70%);
+  animation: ambient-drift 14s ease-in-out infinite alternate-reverse;
+}
+@keyframes ambient-drift {
+  from { transform: translate3d(-10px, 8px, 0) scale(.92); }
+  to { transform: translate3d(18px, -16px, 0) scale(1.12); }
+}
+.codecard {
+  position: relative;
+  overflow: hidden;
+  animation: card-float 7s ease-in-out infinite;
+}
+.codecard::after {
+  content: "";
+  position: absolute;
+  inset: -60% auto -60% -45%;
+  width: 35%;
+  transform: rotate(22deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 5%), transparent);
+  animation: card-sheen 9s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes card-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes card-sheen { 0%, 60% { left: -45%; } 100% { left: 130%; } }
+.terminal-cycle-note {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
+  margin-top: 24px; color: #a9bdd9; font: 10px 'DM Mono'; letter-spacing: .8px;
+}
+.cycle-pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: #7ed6a4;
+  box-shadow: 0 0 0 0 rgb(126 214 164 / 55%);
+  animation: cycle-ping 1.8s infinite;
+}
+@keyframes cycle-ping {
+  0% { box-shadow: 0 0 0 0 rgb(126 214 164 / 55%); }
+  70% { box-shadow: 0 0 0 8px rgb(126 214 164 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(126 214 164 / 0%); }
+}
+.terminal-stage-label {
+  margin-bottom: 13px; color: #8eadd8; font: 10px 'DM Mono'; letter-spacing: 1px;
+}
+.terminal-execution {
+  min-height: 64px; display: flex; align-items: flex-start; gap: 9px;
+  color: #a9bdd9; font: 12px/1.8 'DM Mono';
+}
+.terminal-success { color: #91e0b2; animation: output-in .35s ease both; }
+.terminal-warn { color: #ffd09b; animation: output-in .35s ease both; }
+.terminal-info { color: #b5ccf1; animation: output-in .35s ease both; }
+.execution-spinner {
+  width: 12px; height: 12px; margin-top: 4px; border: 2px solid #314966;
+  border-top-color: #9bbcff; border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.terminal-caret-idle { opacity: .35; animation: none; }
+.terminal-progress span { transition: width .45s ease; }
+.stripinner b { position: relative; }
+.stripinner b::after {
+  content: ""; position: absolute; left: 0; right: 100%; bottom: -7px;
+  height: 1px; background: #83aaff; transition: right .25s ease;
+}
+.stripinner b:hover::after { right: 0; }
+.art::before {
+  content: ""; position: absolute; width: 120px; height: 120px; top: 22%;
+  right: 12%; border: 1px solid rgb(158 190 255 / 17%); border-radius: 28px;
+  transform: rotate(35deg); animation: art-orbit 16s linear infinite;
+}
+@keyframes art-orbit { to { transform: rotate(395deg); } }
+.project:hover .art strong { transform: translateX(5px); transition: transform .35s ease; }
+.art strong { transition: transform .35s ease; }
+.contact { position: relative; overflow: hidden; }
+.contact::after {
+  content: ""; position: absolute; width: 260px; height: 260px; right: -80px; top: -130px;
+  border: 1px solid rgb(255 255 255 / 15%); border-radius: 50%;
+  box-shadow: 0 0 0 28px rgb(255 255 255 / 4%), 0 0 0 58px rgb(255 255 255 / 3%);
+  pointer-events: none; animation: orbit-glow 10s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal { opacity: 1; transform: none; transition: none; }
+  .hero::before, .hero::after, .codecard, .codecard::after, .cycle-pulse, .art::before, .contact::after { animation: none !important; }
+}
