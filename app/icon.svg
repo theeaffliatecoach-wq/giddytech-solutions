@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>GiddyTech Solutions</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d3d69"/>
+      <stop offset="1" stop-color="#0d1b2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9fc4ff"/>
+      <stop offset="1" stop-color="#4d8cff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#5278ad" stroke-width="1.5"/>
+  <path d="M43.8 18.7A19.5 19.5 0 1 0 48 44.4V31.2H31.5v7.1h8.4v2.8a11.5 11.5 0 1 1-1.5-18.5z" fill="url(#accent)"/>
+  <path d="M45.2 44.2 51 50" fill="none" stroke="#dceaff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="51" cy="50" r="2.5" fill="#dceaff"/>
+</svg>
