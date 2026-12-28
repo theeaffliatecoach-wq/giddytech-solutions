@@ -85,7 +85,10 @@ export default function CodeAtmosphere() {
     const draw = (time: number) => {
       const dt = Math.min(time - (last || time), 32);
       last = time;
-      elapsed += dt;
+      // Keep the atmosphere alive even when the OS requests reduced motion.
+      // In that mode, run the same scene at a gentler pace instead of freezing it.
+      const motionScale = reduceMotion ? 0.28 : 1;
+      elapsed += dt * motionScale;
       pointerX += (targetX - pointerX) * .035;
       pointerY += (targetY - pointerY) * .035;
       const drift = Math.sin(elapsed * .00018) * 10;
@@ -119,9 +122,9 @@ export default function CodeAtmosphere() {
 
       // Network particles and their proximity connections.
       const points = particles.map((p) => {
-        if (!reduceMotion) {
-          p.x += p.vx * dt * (1 + p.z);
-          p.y += p.vy * dt * (1 + p.z);
+        {
+          p.x += p.vx * dt * motionScale * (1 + p.z);
+          p.y += p.vy * dt * motionScale * (1 + p.z);
           if (p.x < -.04) p.x = 1.04;
           if (p.x > 1.04) p.x = -.04;
           if (p.y < -.04) p.y = 1.04;
@@ -182,10 +185,10 @@ export default function CodeAtmosphere() {
       });
 
       // Cascading syntax rain: each column has its own velocity and character trail.
-      if (!reduceMotion) {
+      {
         ctx.textBaseline = "top";
         rain.forEach((column, i) => {
-          column.y += column.speed * dt;
+          column.y += column.speed * dt * motionScale;
           if (column.y > height + 180) {
             column.y = -Math.random() * 260;
             column.speed = .018 + Math.random() * .045;
@@ -216,7 +219,7 @@ export default function CodeAtmosphere() {
       ctx.fillStyle = beam;
       ctx.fillRect(0, scanY - 55, width, 110);
 
-      if (!reduceMotion) frame = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
     };
 
     resize();
