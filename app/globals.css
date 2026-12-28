@@ -435,3 +435,116 @@ a:focus-visible { outline: 3px solid #a9c5ff; outline-offset: 4px; border-radius
   .motion-reveal { opacity: 1; transform: none; transition: none; }
   .hero::before, .hero::after, .codecard, .codecard::after, .cycle-pulse, .art::before, .contact::after { animation: none !important; }
 }
+
+
+/* Full-page animated programming atmosphere with scroll parallax. */
+body { background: #080f1b; }
+main { position: relative; isolation: isolate; background: transparent; }
+.code-atmosphere {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  pointer-events: none; contain: strict; background: #080f1b;
+}
+.code-atmosphere-grid {
+  position: absolute; inset: -20%;
+  background-image: linear-gradient(rgb(93 139 205 / 5%) 1px, transparent 1px), linear-gradient(90deg, rgb(93 139 205 / 5%) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 82%);
+  animation: grid-drift 34s linear infinite;
+}
+@keyframes grid-drift { to { transform: translate3d(58px, 58px, 0); } }
+.code-atmosphere-content {
+  position: absolute; inset: -18% 0;
+  transform: translate3d(0, var(--scroll-drift, 0px), 0);
+  will-change: transform;
+}
+.code-atmosphere-glow {
+  position: absolute; width: 44vw; height: 44vw; min-width: 280px; min-height: 280px;
+  border-radius: 50%; filter: blur(85px); opacity: .13;
+  animation: atmosphere-float 19s ease-in-out infinite alternate;
+}
+.code-glow-one { left: -15%; top: 8%; background: #2466d6; }
+.code-glow-two { right: -17%; top: 52%; background: #3152a0; animation-delay: -8s; }
+@keyframes atmosphere-float {
+  from { transform: translate3d(-2%, -2%, 0) scale(.9); }
+  to { transform: translate3d(9%, 7%, 0) scale(1.12); }
+}
+.code-stream {
+  position: absolute; display: flex; flex-direction: column; gap: 28px;
+  width: min(44vw, 610px); color: #8eb8f2;
+  font: 11px/1.5 'DM Mono', monospace; letter-spacing: .2px;
+  opacity: .12; white-space: nowrap;
+  mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent);
+}
+.code-stream span { display: block; animation: code-flow 30s linear infinite; }
+.code-stream-left { left: 2%; top: 5%; transform: rotate(-8deg); }
+.code-stream-right { right: -5%; top: 31%; transform: rotate(7deg); opacity: .085; }
+.code-stream-right span { animation-direction: reverse; }
+@keyframes code-flow {
+  from { transform: translateY(100px); opacity: .2; }
+  50% { opacity: .9; }
+  to { transform: translateY(-130px); opacity: .2; }
+}
+.code-symbols { position: absolute; inset: 0; }
+.code-symbol {
+  position: absolute; color: #8fbaff; font: 500 15px 'DM Mono';
+  opacity: .16; text-shadow: 0 0 18px rgb(93 151 255 / 45%);
+  animation: symbol-drift 12s ease-in-out infinite alternate;
+}
+.code-symbol-1 { top: 16%; left: 17%; font-size: 25px; }
+.code-symbol-2 { top: 39%; left: 6%; font-size: 22px; animation-delay: -4s; }
+.code-symbol-3 { top: 22%; right: 19%; font-size: 26px; animation-delay: -7s; }
+.code-symbol-4 { top: 72%; left: 23%; animation-delay: -2s; }
+.code-symbol-5 { top: 66%; right: 12%; font-size: 23px; animation-delay: -5s; }
+.code-symbol-6 { top: 48%; right: 31%; animation-delay: -9s; }
+.code-symbol-7 { top: 83%; right: 36%; font-size: 24px; animation-delay: -3s; }
+.code-symbol-8 { top: 11%; right: 42%; animation-delay: -6s; }
+.code-symbol-9 { top: 56%; left: 42%; animation-delay: -8s; }
+.code-symbol-10 { top: 88%; left: 8%; animation-delay: -1s; }
+.code-symbol-11 { top: 32%; right: 5%; animation-delay: -10s; }
+.code-symbol-12 { top: 92%; right: 17%; animation-delay: -4s; }
+@keyframes symbol-drift {
+  from { transform: translate3d(0, 12px, 0) rotate(-5deg); }
+  to { transform: translate3d(0, -22px, 0) rotate(5deg); }
+}
+.code-network {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: .17; overflow: visible;
+}
+.code-network path {
+  fill: none; stroke: #6ea7f4; stroke-width: 1;
+  stroke-dasharray: 5 12; animation: network-flow 24s linear infinite;
+}
+.code-network circle {
+  fill: #9ac4ff; filter: drop-shadow(0 0 5px #4389ed);
+  animation: node-pulse 3s ease-in-out infinite alternate;
+}
+.code-network circle:nth-child(3n) { animation-delay: -1.5s; }
+@keyframes network-flow { to { stroke-dashoffset: -340; } }
+@keyframes node-pulse { from { opacity: .25; r: 3px; } to { opacity: .9; r: 6px; } }
+.code-scanline {
+  position: absolute; left: 0; right: 0; top: -20%; height: 18%;
+  background: linear-gradient(transparent, rgb(78 139 226 / 3%), transparent);
+  animation: scan-down 16s linear infinite;
+}
+@keyframes scan-down { to { transform: translateY(760%); } }
+/* Keep the programming atmosphere visible through dark content surfaces. */
+.strip { background: rgb(17 31 50 / 78%); backdrop-filter: blur(3px); }
+.service { background: rgb(14 25 41 / 76%); backdrop-filter: blur(2px); }
+.work { background: rgb(14 25 41 / 78%); }
+.project { background: rgb(20 34 56 / 86%); }
+.capabilities { background: rgb(16 30 49 / 82%); }
+.footer { background: rgb(10 19 32 / 82%); }
+.header { background: rgb(11 20 34 / 84%); }
+.terminal-window { background: rgb(7 17 29 / 91%); }
+@media (max-width: 700px) {
+  .code-stream { width: 75vw; font-size: 9px; opacity: .075; }
+  .code-stream-right { opacity: .055; }
+  .code-symbol { opacity: .1; }
+  .code-atmosphere-grid { background-size: 42px 42px; }
+  .code-network { opacity: .1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-atmosphere-grid, .code-atmosphere-glow, .code-stream span, .code-symbol,
+  .code-network path, .code-network circle, .code-scanline { animation: none !important; }
+  .code-atmosphere-content { transform: none !important; }
+}
