@@ -32,7 +32,7 @@ export default function Home() {
         <div>
           <p className="eyebrow">INDEPENDENT SOFTWARE ENGINEERING</p>
           <h1>Software built around <em>real business needs.</em></h1>
-          <p className="lead">GiddyTech Solutions designs and develops practical digital tools — from business websites and backend systems to integrations and workflow automation.</p>
+          <p className="lead">I design and build practical digital tools for businesses, including websites, backend systems, software integrations and workflow automation.</p>
           <div className="actions"><a className="primary" href="#contact">Start a conversation ↗</a><a className="secondary" href="#work">Explore selected work</a></div>
           <p className="note">Working directly with an independent software engineer · Kenya & international clients</p>
         </div>
@@ -46,15 +46,15 @@ export default function Home() {
       <div className="strip"><div className="wrap stripinner"><span>ENGINEERING TOOLKIT</span><b>PYTHON</b><b>NEXT.JS</b><b>TYPESCRIPT</b><b>NESTJS</b><b>POSTGRESQL</b></div></div>
 
       <section className="wrap section" id="services">
-        <div className="heading"><div><p className="eyebrow">WHAT I CAN HELP WITH</p><h2>Useful software.<br/><em>Thoughtful execution.</em></h2></div><p>Focused development services for businesses and teams that need dependable implementation, clear communication and an agreed scope of work.</p></div>
+        <div className="heading"><div><p className="eyebrow">WHAT I CAN HELP WITH</p><h2>Useful software.<br/><em>Thoughtful execution.</em></h2></div><p>I help businesses and teams turn clearly defined needs into dependable software, with transparent communication and an agreed scope of work.</p></div>
         <div className="grid">{services.map(s => <article className="service" key={s.n}><small>{s.n}</small><h3>{s.title}</h3><p>{s.text}</p><label>{s.stack}</label></article>)}</div>
       </section>
 
       <section className="work" id="work"><div className="wrap section">
-        <div className="heading"><div><p className="eyebrow">SELECTED WORK</p><h2>Engineering in <em>practice.</em></h2></div><p>Work that demonstrates practical software engineering. Case studies will be expanded with verified technical details and evidence.</p></div>
+        <div className="heading"><div><p className="eyebrow">SELECTED WORK</p><h2>Engineering in <em>practice.</em></h2></div><p>These projects demonstrate practical software engineering. Each case study focuses on verifiable work, technical decisions and the current project status.</p></div>
         <article className="project">
           <div className="art"><small>THE TABLE / OPENLP</small><strong>Search.<br/><em>Find.</em><br/>Present.</strong><small>DESKTOP SOFTWARE · CASE STUDY 01</small></div>
-          <div className="projectbody"><p className="eyebrow">FEATURED PROJECT · OPEN SOURCE ECOSYSTEM</p><h3>The Table for OpenLP</h3><p>A plugin project for OpenLP focused on improving content discovery and search workflows. The work demonstrates software packaging, compatibility engineering, database-backed search and release validation.</p>
+          <div className="projectbody"><p className="eyebrow">FEATURED PROJECT · OPEN SOURCE ECOSYSTEM</p><h3>The Table for OpenLP</h3><p>The Table is an independent OpenLP plugin that improves content discovery and search workflows. Its development has involved software packaging, compatibility engineering, database-backed search and release validation.</p>
             <div className="facts"><span><small>FOCUS</small><b>Search & integration</b></span><span><small>STACK</small><b>Python · SQLite · Qt</b></span><span><small>DELIVERY</small><b>Windows & macOS</b></span></div>
             <div className="case-details">
               <h4>Engineering scope</h4>
@@ -72,7 +72,7 @@ export default function Home() {
         </article>
         <article className="project project-secondary">
           <div className="art nexus-art"><small>NEXUSOS / BUSINESS SYSTEMS</small><strong>Connect.<br/><em>Understand.</em><br/>Improve.</strong><small>INTEGRATION PLATFORM · IN DEVELOPMENT</small></div>
-          <div className="projectbody"><p className="eyebrow">ACTIVE DEVELOPMENT · CAPSTONE PROJECT</p><h3>NexusOS — Universal Business System Integration and Intelligence Platform</h3><p>A business systems integration and intelligence platform being developed to explore how operational data and connected applications can support more coherent business workflows.</p>
+          <div className="projectbody"><p className="eyebrow">ACTIVE DEVELOPMENT · CAPSTONE PROJECT</p><h3>NexusOS — Universal Business System Integration and Intelligence Platform</h3><p>NexusOS is an in-development platform exploring how connected business applications and operational data can support more consistent workflows and better-informed decisions.</p>
             <div className="facts"><span><small>FOCUS</small><b>Systems integration</b></span><span><small>STACK</small><b>Next.js · NestJS</b></span><span><small>DATA</small><b>PostgreSQL</b></span></div>
             <div className="case-details"><h4>Current engineering focus</h4><ul><li>Designing a modular web application and API architecture.</li><li>Building the backend around NestJS and PostgreSQL.</li><li>Planning integration and intelligence capabilities with clear system boundaries.</li></ul><p>This project is in development; no production deployment, customer adoption or business outcomes are claimed.</p></div>
           </div>
@@ -81,17 +81,17 @@ export default function Home() {
       </div></section>
 
       <section className="wrap section" id="approach">
-        <div className="heading"><div><p className="eyebrow">HOW PROJECTS WORK</p><h2>Clear steps.<br/><em>No guesswork.</em></h2></div><p>A straightforward engagement process helps both sides understand what is being built, what it costs and how completion will be assessed.</p></div>
+        <div className="heading"><div><p className="eyebrow">HOW PROJECTS WORK</p><h2>Clear steps.<br/><em>No guesswork.</em></h2></div><p>A clear project process establishes the deliverables, budget, milestones and acceptance criteria before implementation begins.</p></div>
         <div className="steps">{steps.map(([n,t,d]) => <article key={n}><small>{n}</small><h3>{t}</h3><p>{d}</p></article>)}</div>
       </section>
 
       <section className="capabilities"><div className="wrap capinner"><div><p className="eyebrow">TECHNICAL CAPABILITIES</p><h2>A practical<br/><em>engineering stack.</em></h2></div><div className="pills">{skills.map(s => <span key={s}>{s}</span>)}</div></div></section>
 
-      <section className="wrap contact" id="contact"><div><p className="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let's make the<br/><em>next step clear.</em></h2><p>Share the problem you are trying to solve, the outcome you need and any timeline you have in mind. We can discuss scope before making commitments.</p></div><div className="contact-details">
+      <section className="wrap contact" id="contact"><div><p className="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let's make the<br/><em>next step clear.</em></h2><p>Tell me what you need to solve, what a successful result should look like and when you need it. We can clarify the scope before agreeing to any work.</p></div><div className="contact-details">
         <a className="lightbutton" href="mailto:giddytechsolutions@gmail.com">Email: giddytechsolutions@gmail.com ↗</a>
         <a className="contact-phone" href="tel:+254703628411">Call: +254 703 628 411</a>
         <a className="contact-github" href="https://github.com/theeaffliatecoach-wq" target="_blank" rel="noreferrer">View GitHub profile ↗</a>
-        <small>For project enquiries, email or call. Please include a short description of the work, expected deliverables and preferred timeline.</small>
+        <small>For project enquiries, email or call and include a brief description of the problem, the deliverables you have in mind and your preferred timeline.</small>
       </div></section>
 
       <footer className="footer"><a className="brand" href="#home"><span className="mark">G</span><span><b>GiddyTech</b><small>SOLUTIONS</small></span></a><p>Independent software engineering consultancy.</p><small>© 2027 GiddyTech Solutions. All rights reserved.</small></footer>
