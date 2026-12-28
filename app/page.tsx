@@ -71,6 +71,15 @@ export default function Home() {
           </div>
         </article>
         <article className="project project-secondary">
+          <div className="art qenzo-art"><small>QENZOCHAT / WEB EXPERIENCE</small><strong>Connect.<br/><em>Discover.</em><br/>Chat.</strong><small>LIVE WEBSITE · CASE STUDY 02</small></div>
+          <div className="projectbody"><p className="eyebrow">DESIGN & DEVELOPMENT · LIVE WEBSITE</p><h3>QenzoChat</h3><p>Designed and developed the QenzoChat website, a public-facing platform that introduces its online chatting service and guides visitors through its key features and participation journey.</p>
+            <div className="facts"><span><small>ROLE</small><b>Design & development</b></span><span><small>FOCUS</small><b>Web experience</b></span><span><small>STATUS</small><b>Live website</b></span></div>
+            <div className="case-details"><h4>Website experience</h4><ul><li>Created the landing-page experience and its content structure to explain the service and direct visitors to relevant actions.</li><li>Developed sections covering platform activity, earning information, chat previews, country listings and frequently asked questions.</li><li>Included an interactive earnings calculator to help visitors explore illustrative earning scenarios.</li><li>Published supporting About, Contact and Privacy pages.</li></ul><p>The public website demonstrates the delivered interface and its visible features. Figures, testimonials and earnings statements displayed on the site are not presented here as independently verified business outcomes.</p></div>
+            <a className="link" href="https://www.qenzochat.com/" target="_blank" rel="noreferrer">Visit live website ↗</a>
+            <a className="link" href="https://github.com/theeaffliatecoach-wq/Qenzochat.site" target="_blank" rel="noreferrer">View project repository ↗</a>
+          </div>
+        </article>
+        <article className="project project-secondary">
           <div className="art nexus-art"><small>NEXUSOS / BUSINESS SYSTEMS</small><strong>Connect.<br/><em>Understand.</em><br/>Improve.</strong><small>INTEGRATION PLATFORM · IN DEVELOPMENT</small></div>
           <div className="projectbody"><p className="eyebrow">ACTIVE DEVELOPMENT · CAPSTONE PROJECT</p><h3>NexusOS — Universal Business System Integration and Intelligence Platform</h3><p>NexusOS is an in-development platform exploring how connected business applications and operational data can support more consistent workflows and better-informed decisions.</p>
             <div className="facts"><span><small>FOCUS</small><b>Systems integration</b></span><span><small>STACK</small><b>Next.js · NestJS</b></span><span><small>DATA</small><b>PostgreSQL</b></span></div>
