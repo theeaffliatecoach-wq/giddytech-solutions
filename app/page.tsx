@@ -1,0 +1,78 @@
+const services = [
+  { n: "01", title: "Web development", text: "Responsive business websites and web applications built around clear user needs.", stack: "Next.js · React · TypeScript" },
+  { n: "02", title: "Backend engineering", text: "APIs, application logic, database-backed services and integrations.", stack: "Python · NestJS · Node.js · PostgreSQL" },
+  { n: "03", title: "Business automation", text: "Practical scripts and workflows that reduce repetitive work and improve visibility.", stack: "Python · Data workflows · Automation" },
+  { n: "04", title: "API & system integration", text: "Connecting applications and services so information moves between business tools.", stack: "REST APIs · TypeScript · Python" },
+  { n: "05", title: "Maintenance & improvement", text: "Structured troubleshooting, bug fixes, testing and incremental improvements.", stack: "Debugging · Testing · Support" },
+  { n: "06", title: "Technical consultation", text: "Practical guidance on architecture, implementation choices and project scope.", stack: "Planning · Architecture · Delivery" }
+];
+
+const skills = ["Python", "TypeScript", "JavaScript", "Next.js", "React", "Node.js", "NestJS", "Django", "PostgreSQL", "HTML & CSS", "REST API integration"];
+const steps = [
+  ["01", "Understand", "Clarify the problem, users, requirements and definition of done."],
+  ["02", "Scope", "Agree on deliverables, assumptions, milestones, timeline and cost."],
+  ["03", "Build", "Implement in focused increments and share progress."],
+  ["04", "Verify & hand over", "Test agreed functionality and document the handover."]
+];
+
+export default function Home() {
+  return (
+    <main>
+      <header className="header">
+        <a className="brand" href="#home" aria-label="GiddyTech Solutions home">
+          <span className="mark">G</span><span><b>GiddyTech</b><small>SOLUTIONS</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#services">Services</a><a href="#work">Selected work</a><a href="#approach">Approach</a>
+          <a className="navbutton" href="#contact">Discuss a project ↗</a>
+        </nav>
+      </header>
+
+      <section className="hero wrap" id="home">
+        <div>
+          <p className="eyebrow">INDEPENDENT SOFTWARE ENGINEERING</p>
+          <h1>Software built around <em>real business needs.</em></h1>
+          <p className="lead">GiddyTech Solutions designs and develops practical digital tools — from business websites and backend systems to integrations and workflow automation.</p>
+          <div className="actions"><a className="primary" href="#contact">Start a conversation ↗</a><a className="secondary" href="#work">Explore selected work</a></div>
+          <p className="note">Working directly with an independent software engineer · Kenya & international clients</p>
+        </div>
+        <div className="codecard" aria-label="Illustrative software code panel">
+          <div className="dots">● ● ● <span>BUILD / TEST / DELIVER</span></div>
+          <pre><i>01</i> <b>const</b> solution = <strong>"your business need"</strong>;{"\n"}<i>02</i> <b>const</b> approach = {"{"}{"\n"}<i>03</i>   clarity: <u>true</u>,{"\n"}<i>04</i>   quality: <u>"tested"</u>,{"\n"}<i>05</i>   delivery: <strong>"practical"</strong>{"\n"}<i>06</i> {"}"};{"\n\n"}<i>08</i> <b>await</b> build(approach); <span className="cursor"> </span></pre>
+          <div className="codefoot">ENGINEERING WITH INTENT <span>001 — 2027</span></div>
+        </div>
+      </section>
+
+      <div className="strip"><div className="wrap stripinner"><span>ENGINEERING TOOLKIT</span><b>PYTHON</b><b>NEXT.JS</b><b>TYPESCRIPT</b><b>NESTJS</b><b>POSTGRESQL</b></div></div>
+
+      <section className="wrap section" id="services">
+        <div className="heading"><div><p className="eyebrow">WHAT I CAN HELP WITH</p><h2>Useful software.<br/><em>Thoughtful execution.</em></h2></div><p>Focused development services for businesses and teams that need dependable implementation, clear communication and an agreed scope of work.</p></div>
+        <div className="grid">{services.map(s => <article className="service" key={s.n}><small>{s.n}</small><h3>{s.title}</h3><p>{s.text}</p><label>{s.stack}</label></article>)}</div>
+      </section>
+
+      <section className="work" id="work"><div className="wrap section">
+        <div className="heading"><div><p className="eyebrow">SELECTED WORK</p><h2>Engineering in <em>practice.</em></h2></div><p>Work that demonstrates practical software engineering. Case studies will be expanded with verified technical details and evidence.</p></div>
+        <article className="project">
+          <div className="art"><small>THE TABLE / OPENLP</small><strong>Search.<br/><em>Find.</em><br/>Present.</strong><small>DESKTOP SOFTWARE · CASE STUDY 01</small></div>
+          <div className="projectbody"><p className="eyebrow">FEATURED PROJECT · OPEN SOURCE ECOSYSTEM</p><h3>The Table for OpenLP</h3><p>A plugin project for OpenLP focused on improving content discovery and search workflows. The work demonstrates software packaging, compatibility engineering, database-backed search and release validation.</p>
+            <div className="facts"><span><small>FOCUS</small><b>Search & integration</b></span><span><small>STACK</small><b>Python · SQLite · Qt</b></span><span><small>DELIVERY</small><b>Windows & macOS</b></span></div>
+            <a className="link" href="https://github.com/theeaffliatecoach-wq/The-Table-Plugin-for-OpenLP" target="_blank" rel="noreferrer">View project repository ↗</a>
+            <small className="disclaimer">Independent project. OpenLP is a separate open-source project; this plugin is not presented as an official OpenLP product.</small>
+          </div>
+        </article>
+        <div className="coming"><b>＋</b><span><strong>More case studies coming</strong><small>Additional projects will be added after their scope and outcomes have been verified.</small></span></div>
+      </div></section>
+
+      <section className="wrap section" id="approach">
+        <div className="heading"><div><p className="eyebrow">HOW PROJECTS WORK</p><h2>Clear steps.<br/><em>No guesswork.</em></h2></div><p>A straightforward engagement process helps both sides understand what is being built, what it costs and how completion will be assessed.</p></div>
+        <div className="steps">{steps.map(([n,t,d]) => <article key={n}><small>{n}</small><h3>{t}</h3><p>{d}</p></article>)}</div>
+      </section>
+
+      <section className="capabilities"><div className="wrap capinner"><div><p className="eyebrow">TECHNICAL CAPABILITIES</p><h2>A practical<br/><em>engineering stack.</em></h2></div><div className="pills">{skills.map(s => <span key={s}>{s}</span>)}</div></div></section>
+
+      <section className="wrap contact" id="contact"><div><p className="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let's make the<br/><em>next step clear.</em></h2><p>Share the problem you are trying to solve, the outcome you need and any timeline you have in mind. We can discuss scope before making commitments.</p></div><div><a className="lightbutton" href="https://github.com/theeaffliatecoach-wq" target="_blank" rel="noreferrer">View GitHub profile ↗</a><small>For project enquiries, connect through GitHub while business email and direct contact channels are being configured.</small></div></section>
+
+      <footer className="footer"><a className="brand" href="#home"><span className="mark">G</span><span><b>GiddyTech</b><small>SOLUTIONS</small></span></a><p>Independent software engineering consultancy.</p><small>© 2027 GiddyTech Solutions. All rights reserved.</small></footer>
+    </main>
+  );
+}
