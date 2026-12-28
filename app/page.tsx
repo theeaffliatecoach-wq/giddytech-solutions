@@ -56,8 +56,18 @@ export default function Home() {
           <div className="art"><small>THE TABLE / OPENLP</small><strong>Search.<br/><em>Find.</em><br/>Present.</strong><small>DESKTOP SOFTWARE · CASE STUDY 01</small></div>
           <div className="projectbody"><p className="eyebrow">FEATURED PROJECT · OPEN SOURCE ECOSYSTEM</p><h3>The Table for OpenLP</h3><p>A plugin project for OpenLP focused on improving content discovery and search workflows. The work demonstrates software packaging, compatibility engineering, database-backed search and release validation.</p>
             <div className="facts"><span><small>FOCUS</small><b>Search & integration</b></span><span><small>STACK</small><b>Python · SQLite · Qt</b></span><span><small>DELIVERY</small><b>Windows & macOS</b></span></div>
+            <div className="case-details">
+              <h4>Engineering scope</h4>
+              <ul>
+                <li>Built a dedicated plugin search workflow with database-backed indexing and query handling.</li>
+                <li>Used SQLite full-text search with a fallback path for broader matching, plus an in-memory virtual library for responsive navigation.</li>
+                <li>Worked through OpenLP version compatibility, including adapting plugin integration points for the 3.1.7 host API.</li>
+                <li>Prepared separate Windows and macOS installation paths and release verification checks.</li>
+              </ul>
+              <p><b>Evidence:</b> Published source, tagged release assets and installation documentation are available in the project repository. Specific performance claims are intentionally omitted unless supported by repeatable benchmarks.</p>
+            </div>
             <a className="link" href="https://github.com/theeaffliatecoach-wq/The-Table-Plugin-for-OpenLP" target="_blank" rel="noreferrer">View project repository ↗</a>
-            <small className="disclaimer">Independent project. OpenLP is a separate open-source project; this plugin is not presented as an official OpenLP product.</small>
+            <small className="disclaimer">Independent plugin project. OpenLP is a separate open-source project; this plugin is not an official OpenLP product.</small>
           </div>
         </article>
         <div className="coming"><b>＋</b><span><strong>More case studies coming</strong><small>Additional projects will be added after their scope and outcomes have been verified.</small></span></div>
@@ -70,7 +80,12 @@ export default function Home() {
 
       <section className="capabilities"><div className="wrap capinner"><div><p className="eyebrow">TECHNICAL CAPABILITIES</p><h2>A practical<br/><em>engineering stack.</em></h2></div><div className="pills">{skills.map(s => <span key={s}>{s}</span>)}</div></div></section>
 
-      <section className="wrap contact" id="contact"><div><p className="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let's make the<br/><em>next step clear.</em></h2><p>Share the problem you are trying to solve, the outcome you need and any timeline you have in mind. We can discuss scope before making commitments.</p></div><div><a className="lightbutton" href="https://github.com/theeaffliatecoach-wq" target="_blank" rel="noreferrer">View GitHub profile ↗</a><small>For project enquiries, connect through GitHub while business email and direct contact channels are being configured.</small></div></section>
+      <section className="wrap contact" id="contact"><div><p className="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let's make the<br/><em>next step clear.</em></h2><p>Share the problem you are trying to solve, the outcome you need and any timeline you have in mind. We can discuss scope before making commitments.</p></div><div className="contact-details">
+        <a className="lightbutton" href="mailto:giddytechsolutions@gmail.com">Email: giddytechsolutions@gmail.com ↗</a>
+        <a className="contact-phone" href="tel:+254703628411">Call: +254 703 628 411</a>
+        <a className="contact-github" href="https://github.com/theeaffliatecoach-wq" target="_blank" rel="noreferrer">View GitHub profile ↗</a>
+        <small>For project enquiries, email or call. Please include a short description of the work, expected deliverables and preferred timeline.</small>
+      </div></section>
 
       <footer className="footer"><a className="brand" href="#home"><span className="mark">G</span><span><b>GiddyTech</b><small>SOLUTIONS</small></span></a><p>Independent software engineering consultancy.</p><small>© 2027 GiddyTech Solutions. All rights reserved.</small></footer>
     </main>
