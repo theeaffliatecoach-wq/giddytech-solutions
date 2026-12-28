@@ -1,5 +1,6 @@
 import CommandTerminal from "../components/CommandTerminal";
 import MotionEffects from "../components/MotionEffects";
+import CodeAtmosphere from "../components/CodeAtmosphere";
 const services = [
   { n: "01", title: "Web development", text: "Responsive business websites and web applications built around clear user needs.", stack: "Next.js · React · TypeScript" },
   { n: "02", title: "Backend engineering", text: "APIs, application logic, database-backed services and integrations.", stack: "Python · NestJS · Node.js · PostgreSQL" },
@@ -20,6 +21,7 @@ const steps = [
 export default function Home() {
   return (
     <main>
+      <CodeAtmosphere />
       <MotionEffects />
       <header className="header">
         <a className="brand" href="#home" aria-label="GiddyTech Solutions home">
