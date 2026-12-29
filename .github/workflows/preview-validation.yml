@@ -1,0 +1,29 @@
+name: Preview validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/private-admin-dashboard]
+
+permissions:
+  contents: read
+
+jobs:
+  financial-integrity:
+    name: Financial integrity tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the exact source files under test
+        env:
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          mkdir -p lib tests
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${SOURCE_REF}/lib/quotation-math.js" --output lib/quotation-math.js
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${SOURCE_REF}/tests/financial-integrity.test.mjs" --output tests/financial-integrity.test.mjs
+      - name: Run financial integrity tests
+        run: node --test tests/financial-integrity.test.mjs
