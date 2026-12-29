@@ -40,21 +40,22 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const blue = "#315f9f";
   const muted = "#62738a";
   const currency = quote.currency === "KES" ? "KSh" : "USD";
-  const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
+  const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
 
-  // Embed the approved full-colour brand artwork in the generated PDF.
+  // Use the approved full-colour brand artwork as a centered letterhead.
+  // The fit box preserves the logo's intrinsic aspect ratio and keeps it centered.
   // next.config.ts traces this asset into the serverless function bundle.
   const logoPath = join(process.cwd(), "public", "brand", "giddytech-solutions-logo.png");
   const logo = readFileSync(logoPath);
-  doc.image(logo, 52, 28, { fit: [145, 172], valign: "center" });
-  doc.moveTo(52, 211).lineTo(543, 211).strokeColor("#dce3ed").lineWidth(0.8).stroke();
-  doc.y = 226;
-  doc.fillColor(navy).font("Helvetica-Bold").fontSize(24).text("QUOTATION");
-  doc.moveDown(0.4);
-  doc.font("Helvetica-Bold").fontSize(11).text(quote.quoteNumber);
-  doc.font("Helvetica").fontSize(9).fillColor(muted).text(`Issued: ${quote.createdAt.toISOString().slice(0, 10)}   Status: ${quote.status.toUpperCase()}`);
-  if (quote.validUntil) doc.text(`Valid until: ${quote.validUntil}`);
-  doc.moveDown(1.4);
+  doc.image(logo, 52, 28, { fit: [491, 115], align: "center", valign: "center" });
+  doc.moveTo(52, 160).lineTo(543, 160).strokeColor("#dce3ed").lineWidth(0.8).stroke();
+
+  doc.fillColor(navy).font("Helvetica-Bold").fontSize(23).text("QUOTATION", 52, 177, { width: 491, align: "center" });
+  doc.moveDown(0.35);
+  doc.font("Helvetica-Bold").fontSize(11).text(quote.quoteNumber, 52, 208, { width: 491, align: "center" });
+  doc.font("Helvetica").fontSize(9).fillColor(muted).text(`Issued: ${quote.createdAt.toISOString().slice(0, 10)}   Status: ${quote.status.toUpperCase()}`, 52, 225, { width: 491, align: "center" });
+  if (quote.validUntil) doc.text(`Valid until: ${quote.validUntil}`, 52, 239, { width: 491, align: "center" });
+  doc.y = quote.validUntil ? 270 : 256;
   doc.fillColor(navy).font("Helvetica-Bold").fontSize(10).text("PREPARED FOR");
   doc.font("Helvetica").fontSize(10).text(client.name);
   if (client.company) doc.text(client.company);
