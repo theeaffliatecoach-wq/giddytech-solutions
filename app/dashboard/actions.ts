@@ -101,7 +101,13 @@ export async function saveProject(input: unknown, projectId?: string) {
   const admin = await assertDashboardAdmin();
   const data = projectInput.parse(input);
   const [client] = await getDb().select({ id: clients.id, status: clients.status }).from(clients).where(eq(clients.id, data.clientId)).limit(1);
-  if (!client || client.status !== "active") throw new Error("Select an active client");
+  if (!client) throw new Error("Client not found");
+  if (client.status !== "active") {
+    if (!projectId) throw new Error("Select an active client for a new project");
+    const id = z.string().uuid().parse(projectId);
+    const [existing] = await getDb().select({ clientId: projects.clientId }).from(projects).where(eq(projects.id, id)).limit(1);
+    if (!existing || existing.clientId !== data.clientId) throw new Error("Archived clients can only remain attached to their existing projects");
+  }
   const values = { clientId: data.clientId, name: data.name, description: data.description || null,
     startDate: data.startDate || null, dueDate: data.dueDate || null, status: data.status ?? "planned" as const, updatedAt: new Date() };
   if (projectId) {
