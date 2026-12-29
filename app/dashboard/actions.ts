@@ -18,7 +18,7 @@ const clientInput = z.object({
 
 const itemInput = z.object({
   description: z.string().trim().min(1).max(500),
-  quantity: z.string().regex(/^\d+(\.\d{1,3})?$/),
+  quantity: z.string().regex(/^\d+(\.\d{1,3})?$/).refine((value) => Number(value) > 0, "Quantity must be greater than zero"),
   unit: z.string().trim().min(1).max(40).default("item"),
   unitPrice: z.string().regex(/^\d+(\.\d{1,2})?$/)
 });
@@ -31,7 +31,7 @@ const quotationInput = z.object({
   currency: z.enum(["KES", "USD"]),
   discount: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
   tax: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
-  validUntil: z.string().optional().refine((value) => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value), "Invalid validity date"),
+  validUntil: z.string().optional().refine((value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value), "Invalid validity date"),
   terms: z.string().max(12000).optional(),
   items: z.array(itemInput).min(1).max(100)
 });
@@ -134,6 +134,10 @@ export async function createQuotation(input: unknown) {
 
   const quoteNumber = `GTS-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
   const db = getDb();
+  if (data.projectId) {
+    const [project] = await db.select({ clientId: projects.clientId }).from(projects).where(eq(projects.id, data.projectId)).limit(1);
+    if (!project || project.clientId !== data.clientId) throw new Error("Selected project does not belong to this client");
+  }
 
   const created = await db.transaction(async (tx) => {
     const [quote] = await tx.insert(quotations).values({
@@ -190,6 +194,10 @@ export async function updateQuotation(quotationId: string, input: unknown) {
   const totalCents = subtotalCents - discountCents + taxCents;
   if (totalCents < 0n) throw new Error("Quotation total cannot be negative");
   const db = getDb();
+  if (data.projectId) {
+    const [project] = await db.select({ clientId: projects.clientId }).from(projects).where(eq(projects.id, data.projectId)).limit(1);
+    if (!project || project.clientId !== data.clientId) throw new Error("Selected project does not belong to this client");
+  }
 
   await db.transaction(async (tx) => {
     const [existing] = await tx.select({ id: quotations.id }).from(quotations).where(eq(quotations.id, id)).limit(1);
@@ -229,6 +237,7 @@ export async function updateQuotation(quotationId: string, input: unknown) {
 export async function updateMilestoneStatus(milestoneId: string, status: "pending" | "paid" | "overdue" | "waived") {
   await assertDashboardAdmin();
   const id = z.string().uuid().parse(milestoneId);
+  const safeStatus = z.enum(["pending", "paid", "overdue", "waived"]).parse(status);
   const [updated] = await getDb().update(paymentMilestones).set({
     status: safeStatus, paidAt: safeStatus === "paid" ? new Date() : null, updatedAt: new Date()
   }).where(eq(paymentMilestones.id, id)).returning({ id: paymentMilestones.id });
