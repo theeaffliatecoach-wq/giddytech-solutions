@@ -23,17 +23,17 @@ const projectInput = z.object({
 });
 const itemInput = z.object({
   description: z.string().trim().min(1).max(500),
-  quantity: z.string().regex(/^\\d+(\\.\\d{1,3})?$/).refine((value) => Number(value) > 0, "Quantity must be greater than zero"),
+  quantity: z.string().regex(/^\d+(\.\d{1,3})?$/).refine((value) => Number(value) > 0, "Quantity must be greater than zero"),
   unit: z.string().trim().min(1).max(40).default("item"),
-  unitPrice: z.string().regex(/^\\d+(\\.\\d{1,2})?$/)
+  unitPrice: z.string().regex(/^\d+(\.\d{1,2})?$/)
 });
 const quotationInput = z.object({
   clientId: z.string().uuid(), projectId: z.string().uuid().optional().or(z.literal("")),
   title: z.string().trim().min(1).max(180), scope: z.string().max(20000).optional(),
   currency: z.enum(["KES", "USD"]),
-  discount: z.string().regex(/^\\d+(\\.\\d{1,2})?$/).default("0"),
-  tax: z.string().regex(/^\\d+(\\.\\d{1,2})?$/).default("0"),
-  validUntil: z.string().optional().refine((value) => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value), "Invalid validity date"),
+  discount: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
+  tax: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
+  validUntil: z.string().optional().refine((value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value), "Invalid validity date"),
   terms: z.string().max(12000).optional(), items: z.array(itemInput).min(1).max(100)
 });
 export async function getDashboardMetrics() {
