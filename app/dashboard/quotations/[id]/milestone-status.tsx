@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updateMilestoneStatus } from "../actions";
+import { updateMilestoneStatus } from "../../actions";
 
 export function MilestoneStatus({ id, current }: { id: string; current: "pending" | "paid" | "overdue" | "waived" }) {
   const [status, setStatus] = useState(current);
