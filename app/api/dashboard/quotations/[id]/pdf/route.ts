@@ -34,7 +34,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const blue = "#315f9f";
   const muted = "#62738a";
   const currency = quote.currency === "KES" ? "KSh" : "USD";
-  const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
+  const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
 
   doc.fillColor(navy).font("Helvetica-Bold").fontSize(22).text("GiddyTech Solutions", { continued: false });
   doc.fillColor(blue).font("Helvetica").fontSize(9).text("SOFTWARE ENGINEERING · WEB APPLICATIONS · BUSINESS AUTOMATION");
