@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { createQuotation, updateQuotation } from "../../actions";
 
 type Client = { id: string; name: string };
+type InitialQuote = { id: string; clientId: string; title: string; scope: string | null; currency: "KES" | "USD"; discount: string; tax: string; validUntil: string | null; terms: string | null; items: { description: string; quantity: string; unit: string; unitPrice: string }[] };
 
-export function QuotationForm({ clients }: { clients: Client[] }) {
+export function QuotationForm({ clients, initial }: { clients: Client[]; initial?: InitialQuote }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
