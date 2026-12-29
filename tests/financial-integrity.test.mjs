@@ -13,7 +13,7 @@ test("rounds fractional quantities to the nearest cent",()=>{
 });
 test("quotation totals use exact integer arithmetic",()=>{
  const result=calculateQuotationCents([{quantity:"2",unitPrice:"125.50"},{quantity:"1.5",unitPrice:"20.00"}],"10.00","16.00");
- assert.deepEqual(result,{subtotal:28175n,discount:1000n,tax:1600n,total:28775n});
+ assert.deepEqual(result,{subtotal:28100n,discount:1000n,tax:1600n,total:28700n});
 });
 test("discount cannot exceed the subtotal",()=>{
  assert.throws(()=>calculateQuotationCents([{quantity:"1",unitPrice:"10.00"}],"10.01","0"),/Discount cannot exceed subtotal/);
