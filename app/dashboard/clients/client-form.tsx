@@ -18,7 +18,7 @@ export function ClientForm({ initial }: { initial?: Client }) {
       catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save client."); }
     });
   }
-  return <form className="workspace-form" action={submit}>
+  return <form className={initial ? "workspace-form" : "workspace-form client-create-form"} action={submit}>
     <label>Client name *<input name="name" required maxLength={180} defaultValue={initial?.name ?? ""} /></label>
     <label>Company<input name="company" maxLength={180} defaultValue={initial?.company ?? ""} /></label>
     <div className="workspace-form-grid">
