@@ -9,7 +9,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
-  try {\n    await assertDashboardAdmin();\n  } catch {\n    return Response.json({ error: "Administrator authentication required" }, { status: 401 });\n  }
+  try {
+    await assertDashboardAdmin();
+  } catch {
+    return Response.json({ error: "Administrator authentication required" }, { status: 401 });
+  }
   const { id: rawId } = await context.params;
   const parsedId = z.string().uuid().safeParse(rawId);
   if (!parsedId.success) return Response.json({ error: "Invalid quotation identifier" }, { status: 400 });
