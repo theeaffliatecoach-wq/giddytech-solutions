@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getQuotation, listClients } from "../../actions";
+import { getQuotation, listClients } from "../../../actions";
 import { QuotationForm } from "../../new/quotation-form";
 export const dynamic = "force-dynamic";
 
