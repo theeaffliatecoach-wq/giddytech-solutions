@@ -1,11 +1,13 @@
 import type { NextConfig } from "next";
 
-// GitHub Pages project sites are served from /<repository-name>/.
-// Keep local development at the domain root; set GITHUB_PAGES=true in CI.
+// GitHub Pages remains a static export. Vercel uses the server runtime so
+// authenticated dashboard routes and server-side data access can be added.
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+
 const nextConfig: NextConfig = {
-  output: "export",
+  ...(isGitHubPages ? { output: "export" as const } : {}),
   trailingSlash: true,
-  basePath: process.env.GITHUB_PAGES === "true" ? "/giddytech-solutions" : "",
+  basePath: isGitHubPages ? "/giddytech-solutions" : "",
   images: { unoptimized: true }
 };
 
