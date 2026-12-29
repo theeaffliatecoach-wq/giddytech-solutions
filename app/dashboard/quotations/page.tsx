@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { listQuotations } from "../actions";
+export const dynamic = "force-dynamic";
+
+export default async function QuotationsPage() {
+  const records = await listQuotations();
+  return <main className="dashboard-content workspace-page">
+    <div className="dashboard-heading"><div><p className="dashboard-overline">COMMERCIAL</p><h1>Quotations</h1><p>Prepare and track client proposals in KSh or USD.</p></div><Link className="workspace-primary-link" href="/dashboard/quotations/new">Create quotation</Link></div>
+    <section className="workspace-panel"><h2>Quotation register <span>{records.length}</span></h2>
+      {records.length === 0 ? <p className="workspace-empty">No quotations have been created yet.</p> : <div className="workspace-list">{records.map((quote) => <article key={quote.id}><div><strong>{quote.quoteNumber} · {quote.title}</strong><small>{quote.currency} {quote.total}</small></div><span className="status-active">{quote.status}</span></article>)}</div>}
+    </section>
+  </main>;
+}
