@@ -37,7 +37,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   });
 
   const navy = "#102039";
-  const blue = "#315f9f";
   const muted = "#62738a";
   const currency = quote.currency === "KES" ? "KSh" : "USD";
   const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
@@ -67,43 +66,68 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   if (quote.scope) doc.moveDown(0.3).font("Helvetica").fontSize(9).fillColor(muted).text(quote.scope, { lineGap: 3 });
   doc.moveDown(1);
   const left = 52, descWidth = 260, qtyX = 320, unitX = 375, totalX = 455;
-  const tableTop = doc.y;
-  doc.rect(left, tableTop, 491, 25).fill(navy);
-  doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(8);
-  doc.text("DESCRIPTION", left + 8, tableTop + 8);
-  doc.text("QTY", qtyX, tableTop + 8);
-  doc.text("UNIT PRICE", unitX, tableTop + 8);
-  doc.text("TOTAL", totalX, tableTop + 8);
-  let y = tableTop + 34;
+  const drawTableHeader = (top: number) => {
+    doc.rect(left, top, 491, 25).fill(navy);
+    doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(8);
+    doc.text("DESCRIPTION", left + 8, top + 8);
+    doc.text("QTY", qtyX, top + 8);
+    doc.text("UNIT PRICE", unitX, top + 8);
+    doc.text("TOTAL", totalX, top + 8);
+  };
+  let y = doc.y;
+  if (y > 650) { doc.addPage(); y = 55; }
+  drawTableHeader(y);
+  y += 34;
   for (const item of items) {
-    if (y > 690) { doc.addPage(); y = 55; }
-    doc.fillColor(navy).font("Helvetica").fontSize(8).text(item.description, left + 8, y, { width: descWidth - 12 });
-    doc.fillColor(muted).text(item.quantity, qtyX, y);
-    doc.text(amount(item.unitPrice), unitX, y);
-    doc.fillColor(navy).font("Helvetica-Bold").text(amount(item.lineTotal), totalX, y);
-    y += 28;
-    doc.moveTo(left, y - 8).lineTo(543, y - 8).strokeColor("#dce3ed").lineWidth(0.5).stroke();
+    doc.font("Helvetica").fontSize(8);
+    const descriptionHeight = doc.heightOfString(item.description, { width: descWidth - 12, lineGap: 2 });
+    const rowHeight = Math.max(24, descriptionHeight + 10);
+    if (y + rowHeight > 710) {
+      doc.addPage();
+      y = 55;
+      drawTableHeader(y);
+      y += 34;
+    }
+    doc.fillColor(navy).font("Helvetica").fontSize(8).text(item.description, left + 8, y, { width: descWidth - 12, lineGap: 2 });
+    doc.fillColor(muted).text(item.quantity, qtyX, y, { width: 48 });
+    doc.text(amount(item.unitPrice), unitX, y, { width: 75 });
+    doc.fillColor(navy).font("Helvetica-Bold").text(amount(item.lineTotal), totalX, y, { width: 88 });
+    y += rowHeight;
+    doc.moveTo(left, y - 5).lineTo(543, y - 5).strokeColor("#dce3ed").lineWidth(0.5).stroke();
   }
+
+  const totalsSpace = 105;
+  if (y + totalsSpace > 710) { doc.addPage(); y = 55; }
   y += 8;
   doc.fillColor(muted).font("Helvetica").fontSize(9).text("Subtotal", 365, y, { width: 80, align: "right" });
   doc.fillColor(navy).text(amount(quote.subtotal), 455, y, { width: 88, align: "right" }); y += 17;
-  if (Number(quote.discount) > 0) { doc.fillColor(muted).text("Discount", 365, y, { width: 80, align: "right" }); doc.fillColor(navy).text(`-${amount(quote.discount)}`, 455, y, { width: 88, align: "right" }); y += 17; }
+  if (Number(quote.discount) > 0) { doc.fillColor(muted).text("Discount", 365, y, { width: 80, align: "right" }); doc.fillColor(navy).text("-" + amount(quote.discount), 455, y, { width: 88, align: "right" }); y += 17; }
   if (Number(quote.tax) > 0) { doc.fillColor(muted).text("Tax", 365, y, { width: 80, align: "right" }); doc.fillColor(navy).text(amount(quote.tax), 455, y, { width: 88, align: "right" }); y += 17; }
   doc.rect(355, y - 4, 188, 31).fill("#eaf0f8");
   doc.fillColor(navy).font("Helvetica-Bold").fontSize(11).text("TOTAL", 365, y + 6);
   doc.text(amount(quote.total), 455, y + 6, { width: 88, align: "right" });
   y += 48;
-  if (y > 680) { doc.addPage(); y = 55; }
-  doc.fillColor(navy).font("Helvetica-Bold").fontSize(10).text("PAYMENT MILESTONES", 52, y); y += 18;
+
+  const drawMilestoneHeading = () => {
+    doc.fillColor(navy).font("Helvetica-Bold").fontSize(10).text("PAYMENT MILESTONES", 52, y);
+    y += 18;
+  };
+  if (y + 45 > 710) { doc.addPage(); y = 55; }
+  drawMilestoneHeading();
   for (const milestone of milestones) {
-    doc.fillColor(muted).font("Helvetica").fontSize(8).text(`${milestone.label} · ${milestone.percentage ?? "—"}% · ${milestone.status}`, 52, y, { width: 340 });
+    doc.font("Helvetica").fontSize(8);
+    const label = `${milestone.label} · ${milestone.percentage ?? "—"}% · ${milestone.status}`;
+    const rowHeight = Math.max(16, doc.heightOfString(label, { width: 340, lineGap: 1 }) + 3);
+    if (y + rowHeight > 710) { doc.addPage(); y = 55; drawMilestoneHeading(); }
+    doc.fillColor(muted).font("Helvetica").fontSize(8).text(label, 52, y, { width: 340, lineGap: 1 });
     doc.fillColor(navy).font("Helvetica-Bold").text(amount(milestone.amount), 420, y, { width: 123, align: "right" });
-    y += 16;
+    y += rowHeight;
   }
   if (quote.terms) {
     y += 12;
-    if (y > 690) { doc.addPage(); y = 55; }
-    doc.fillColor(navy).font("Helvetica-Bold").fontSize(10).text("TERMS AND CONDITIONS", 52, y); y += 16;
+    if (y + 45 > 710) { doc.addPage(); y = 55; }
+    doc.fillColor(navy).font("Helvetica-Bold").fontSize(10).text("TERMS AND CONDITIONS", 52, y);
+    y += 16;
     doc.fillColor(muted).font("Helvetica").fontSize(8).text(quote.terms, 52, y, { width: 491, lineGap: 3 });
   }
   doc.moveDown(2);
