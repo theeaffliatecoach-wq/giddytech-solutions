@@ -6,6 +6,7 @@ import { z } from "zod";
 import { assertDashboardAdmin } from "@/lib/admin-auth";
 import { getDb } from "@/lib/db";
 import { clients, projects, quotations, quotationItems, paymentMilestones } from "@/lib/db/schema";
+import { toCents as cents, lineCents, fromCents as money, calculateMilestoneCents, calculateQuotationCents } from "@/lib/quotation-math.js";
 
 const clientInput = z.object({
   name: z.string().trim().min(1).max(180),
@@ -35,19 +36,6 @@ const quotationInput = z.object({
   validUntil: z.string().optional().refine((value) => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value), "Invalid validity date"),
   terms: z.string().max(12000).optional(), items: z.array(itemInput).min(1).max(100)
 });
-function cents(value: string): bigint {
-  const [whole, fraction = ""] = value.split(".");
-  return BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
-}
-function lineCents(quantity: string, unitPrice: string): bigint {
-  const [whole, fraction = ""] = quantity.split(".");
-  const thousandths = BigInt(whole) * 1000n + BigInt((fraction + "000").slice(0, 3));
-  return (thousandths * cents(unitPrice) + 500n) / 1000n;
-}
-function money(value: bigint): string {
-  return (value / 100n).toString() + "." + (value % 100n).toString().padStart(2, "0");
-}
-
 export async function getDashboardMetrics() {
   await assertDashboardAdmin();
   const db = getDb();
@@ -134,12 +122,9 @@ export async function listQuotations() {
   return getDb().select().from(quotations).orderBy(desc(quotations.createdAt));
 }
 function calculateQuote(data: z.infer<typeof quotationInput>) {
-  const subtotal = data.items.reduce((sum, item) => sum + lineCents(item.quantity, item.unitPrice), 0n);
-  const discount = cents(data.discount), tax = cents(data.tax);
-  if (discount > subtotal) throw new Error("Discount cannot exceed subtotal");
-  const total = subtotal - discount + tax;
-  if (total < 0n) throw new Error("Quotation total cannot be negative");
-  return { subtotal, discount, tax, total };
+  const totals = calculateQuotationCents(data.items, data.discount, data.tax);
+  if (totals.total < 0n) throw new Error("Quotation total cannot be negative");
+  return totals;
 }
 async function assertProjectBelongsToClient(projectId: string | undefined, clientId: string) {
   if (!projectId) return;
@@ -147,11 +132,11 @@ async function assertProjectBelongsToClient(projectId: string | undefined, clien
   if (!project || project.clientId !== clientId) throw new Error("Selected project does not belong to this client");
 }
 function milestoneValues(quotationId: string, projectId: string | undefined, total: bigint) {
-  const first = (total * 50n + 50n) / 100n, second = (total * 30n + 50n) / 100n;
+  const [first, second, final] = calculateMilestoneCents(total);
   return [
     { quotationId, projectId: projectId || null, label: "Project commencement", percentage: "50.00", amount: money(first), sortOrder: 0 },
     { quotationId, projectId: projectId || null, label: "Design and development milestone approval", percentage: "30.00", amount: money(second), sortOrder: 1 },
-    { quotationId, projectId: projectId || null, label: "Final handover and launch", percentage: "20.00", amount: money(total - first - second), sortOrder: 2 }
+    { quotationId, projectId: projectId || null, label: "Final handover and launch", percentage: "20.00", amount: money(final), sortOrder: 2 }
   ];
 }
 export async function createQuotation(input: unknown) {
@@ -191,8 +176,6 @@ export async function updateQuotation(quotationId: string, input: unknown) {
     const [existing] = await tx.select({ status: quotations.status }).from(quotations).where(eq(quotations.id,id)).for("update").limit(1);
     if (!existing) throw new Error("Quotation not found");
     if (existing.status !== "draft") throw new Error("Only draft quotations can be edited. Create a revised quotation instead.");
-    const paid = await tx.select({ id: paymentMilestones.id }).from(paymentMilestones)
-      .where(eq(paymentMilestones.quotationId,id)).then(rows => rows.filter(row => row.id));
     const statuses = await tx.select({ status: paymentMilestones.status }).from(paymentMilestones).where(eq(paymentMilestones.quotationId,id));
     if (statuses.some(row => row.status === "paid")) throw new Error("A quotation with recorded payments cannot be repriced. Create a revised quotation instead.");
     await tx.update(quotations).set({ clientId:data.clientId, projectId:data.projectId || null, title:data.title,
