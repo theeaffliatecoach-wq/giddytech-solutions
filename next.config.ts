@@ -9,7 +9,12 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   basePath: isGitHubPages ? "/giddytech-solutions" : "",
   images: { unoptimized: true },
-  serverExternalPackages: ["pdfkit"]
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/dashboard/quotations/[id]/pdf": [
+      "./public/brand/giddytech-solutions-logo.png"
+    ]
+  }
 };
 
 export default nextConfig;
