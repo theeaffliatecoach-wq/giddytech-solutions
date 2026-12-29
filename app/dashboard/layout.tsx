@@ -3,6 +3,7 @@ import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { requireDashboardAdmin } from "@/lib/admin-auth";
 import "./dashboard.css";
+import "./workspace.css";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const user = await requireDashboardAdmin();
