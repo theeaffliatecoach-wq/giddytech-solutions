@@ -1,7 +1,11 @@
 CREATE TYPE "currency" AS ENUM('KES', 'USD');
+--> statement-breakpoint
 CREATE TYPE "client_status" AS ENUM('active', 'archived');
+--> statement-breakpoint
 CREATE TYPE "project_status" AS ENUM('planned', 'in_progress', 'on_hold', 'completed', 'cancelled');
+--> statement-breakpoint
 CREATE TYPE "quotation_status" AS ENUM('draft', 'sent', 'accepted', 'rejected', 'expired', 'cancelled');
+--> statement-breakpoint
 CREATE TYPE "milestone_status" AS ENUM('pending', 'paid', 'overdue', 'waived');
 
 CREATE TABLE "clients" (
@@ -11,7 +15,9 @@ CREATE TABLE "clients" (
   "status" "client_status" DEFAULT 'active' NOT NULL, "created_by" varchar(64) NOT NULL,
   "created_at" timestamptz DEFAULT now() NOT NULL, "updated_at" timestamptz DEFAULT now() NOT NULL
 );
+--> statement-breakpoint
 CREATE INDEX "clients_name_idx" ON "clients" ("name");
+--> statement-breakpoint
 CREATE INDEX "clients_email_idx" ON "clients" ("email");
 
 CREATE TABLE "projects" (
@@ -22,7 +28,9 @@ CREATE TABLE "projects" (
   "start_date" date, "due_date" date, "created_by" varchar(64) NOT NULL,
   "created_at" timestamptz DEFAULT now() NOT NULL, "updated_at" timestamptz DEFAULT now() NOT NULL
 );
+--> statement-breakpoint
 CREATE INDEX "projects_client_id_idx" ON "projects" ("client_id");
+--> statement-breakpoint
 CREATE INDEX "projects_status_idx" ON "projects" ("status");
 
 CREATE TABLE "quotations" (
@@ -37,9 +45,13 @@ CREATE TABLE "quotations" (
   "valid_until" date, "terms" text, "created_by" varchar(64) NOT NULL,
   "created_at" timestamptz DEFAULT now() NOT NULL, "updated_at" timestamptz DEFAULT now() NOT NULL
 );
+--> statement-breakpoint
 CREATE UNIQUE INDEX "quotations_quote_number_uidx" ON "quotations" ("quote_number");
+--> statement-breakpoint
 CREATE INDEX "quotations_client_id_idx" ON "quotations" ("client_id");
+--> statement-breakpoint
 CREATE INDEX "quotations_status_idx" ON "quotations" ("status");
+--> statement-breakpoint
 CREATE INDEX "quotations_created_at_idx" ON "quotations" ("created_at");
 
 CREATE TABLE "quotation_items" (
@@ -49,6 +61,7 @@ CREATE TABLE "quotation_items" (
   "unit" varchar(40) DEFAULT 'item' NOT NULL, "unit_price" numeric(14,2) NOT NULL,
   "line_total" numeric(14,2) NOT NULL, "sort_order" integer DEFAULT 0 NOT NULL
 );
+--> statement-breakpoint
 CREATE INDEX "quotation_items_quotation_id_idx" ON "quotation_items" ("quotation_id");
 
 CREATE TABLE "payment_milestones" (
@@ -60,6 +73,9 @@ CREATE TABLE "payment_milestones" (
   "status" "milestone_status" DEFAULT 'pending' NOT NULL, "sort_order" integer DEFAULT 0 NOT NULL,
   "created_at" timestamptz DEFAULT now() NOT NULL, "updated_at" timestamptz DEFAULT now() NOT NULL
 );
+--> statement-breakpoint
 CREATE INDEX "payment_milestones_quotation_id_idx" ON "payment_milestones" ("quotation_id");
+--> statement-breakpoint
 CREATE INDEX "payment_milestones_project_id_idx" ON "payment_milestones" ("project_id");
+--> statement-breakpoint
 CREATE INDEX "payment_milestones_status_idx" ON "payment_milestones" ("status");
