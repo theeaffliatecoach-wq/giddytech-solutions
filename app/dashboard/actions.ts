@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertDashboardAdmin } from "@/lib/admin-auth";
@@ -210,7 +210,11 @@ export async function updateQuotation(quotationId: string, input: unknown) {
     const first = (totalCents * 50n + 50n) / 100n;
     const second = (totalCents * 30n + 50n) / 100n;
     const final = totalCents - first - second;
-    await tx.delete(paymentMilestones).where(and(eq(paymentMilestones.quotationId, id), eq(paymentMilestones.status, "pending")));
+    const existingMilestones = await tx.select({ status: paymentMilestones.status }).from(paymentMilestones).where(eq(paymentMilestones.quotationId, id));
+    if (existingMilestones.some((milestone) => milestone.status === "paid")) {
+      throw new Error("A quotation with recorded payments cannot be repriced. Create a revised quotation instead.");
+    }
+    await tx.delete(paymentMilestones).where(eq(paymentMilestones.quotationId, id));
     await tx.insert(paymentMilestones).values([
       { quotationId: id, projectId: data.projectId || null, label: "Project commencement", percentage: "50.00", amount: money(first), sortOrder: 0 },
       { quotationId: id, projectId: data.projectId || null, label: "Design and development milestone approval", percentage: "30.00", amount: money(second), sortOrder: 1 },
