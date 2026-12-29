@@ -40,8 +40,22 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const currency = quote.currency === "KES" ? "KSh" : "USD";
   const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
 
-  doc.fillColor(navy).font("Helvetica-Bold").fontSize(22).text("GiddyTech Solutions", { continued: false });
-  doc.fillColor(blue).font("Helvetica").fontSize(9).text("SOFTWARE ENGINEERING · WEB APPLICATIONS · BUSINESS AUTOMATION");
+  // Draw the GiddyTech brand mark as vector artwork so it stays sharp in print.
+  doc.save();
+  doc.lineWidth(4).strokeColor(blue).circle(82, 76, 27).stroke();
+  doc.lineWidth(1.5).strokeColor("#00a8d6");
+  doc.moveTo(82, 49).bezierCurveTo(64, 59, 64, 93, 82, 103).stroke();
+  doc.moveTo(82, 49).bezierCurveTo(100, 59, 100, 93, 82, 103).stroke();
+  doc.moveTo(56, 76).bezierCurveTo(68, 68, 96, 68, 108, 76).stroke();
+  doc.moveTo(56, 76).bezierCurveTo(68, 84, 96, 84, 108, 76).stroke();
+  doc.lineWidth(4).strokeColor("#f28a1d");
+  doc.moveTo(50, 91).bezierCurveTo(66, 111, 111, 106, 119, 70).stroke();
+  doc.fillColor("#f28a1d").circle(119, 70, 3).fill();
+  doc.restore();
+
+  doc.fillColor(navy).font("Helvetica-Bold").fontSize(22).text("GiddyTech Solutions", 128, 54, { continued: false });
+  doc.fillColor(blue).font("Helvetica-Bold").fontSize(8).text("INNOVATE  ·  INTEGRATE  ·  EMPOWER", 129, 82);
+  doc.fillColor(muted).font("Helvetica").fontSize(7.5).text("SOFTWARE ENGINEERING  ·  WEB APPLICATIONS  ·  BUSINESS AUTOMATION", 129, 96);
   doc.moveDown(1.5);
   doc.fillColor(navy).font("Helvetica-Bold").fontSize(24).text("QUOTATION");
   doc.moveDown(0.4);
