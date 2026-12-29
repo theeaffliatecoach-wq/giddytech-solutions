@@ -7,7 +7,7 @@ CREATE TYPE "project_status" AS ENUM('planned', 'in_progress', 'on_hold', 'compl
 CREATE TYPE "quotation_status" AS ENUM('draft', 'sent', 'accepted', 'rejected', 'expired', 'cancelled');
 --> statement-breakpoint
 CREATE TYPE "milestone_status" AS ENUM('pending', 'paid', 'overdue', 'waived');
-
+--> statement-breakpoint
 CREATE TABLE "clients" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "name" varchar(180) NOT NULL, "company" varchar(180), "email" varchar(254),
@@ -19,7 +19,7 @@ CREATE TABLE "clients" (
 CREATE INDEX "clients_name_idx" ON "clients" ("name");
 --> statement-breakpoint
 CREATE INDEX "clients_email_idx" ON "clients" ("email");
-
+--> statement-breakpoint
 CREATE TABLE "projects" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "client_id" uuid NOT NULL REFERENCES "clients"("id") ON DELETE restrict,
@@ -32,7 +32,7 @@ CREATE TABLE "projects" (
 CREATE INDEX "projects_client_id_idx" ON "projects" ("client_id");
 --> statement-breakpoint
 CREATE INDEX "projects_status_idx" ON "projects" ("status");
-
+--> statement-breakpoint
 CREATE TABLE "quotations" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "quote_number" varchar(40) NOT NULL,
@@ -53,7 +53,7 @@ CREATE INDEX "quotations_client_id_idx" ON "quotations" ("client_id");
 CREATE INDEX "quotations_status_idx" ON "quotations" ("status");
 --> statement-breakpoint
 CREATE INDEX "quotations_created_at_idx" ON "quotations" ("created_at");
-
+--> statement-breakpoint
 CREATE TABLE "quotation_items" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "quotation_id" uuid NOT NULL REFERENCES "quotations"("id") ON DELETE cascade,
@@ -63,7 +63,7 @@ CREATE TABLE "quotation_items" (
 );
 --> statement-breakpoint
 CREATE INDEX "quotation_items_quotation_id_idx" ON "quotation_items" ("quotation_id");
-
+--> statement-breakpoint
 CREATE TABLE "payment_milestones" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "quotation_id" uuid NOT NULL REFERENCES "quotations"("id") ON DELETE cascade,
