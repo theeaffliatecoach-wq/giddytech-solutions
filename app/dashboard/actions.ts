@@ -149,6 +149,16 @@ export async function createQuotation(input: unknown) {
       unit: item.unit, unitPrice: item.unitPrice,
       lineTotal: money(lineCents(item.quantity, item.unitPrice)), sortOrder: index
     })));
+
+    // Default commercial schedule: 50% commencement, 30% milestone approval, 20% handover.
+    const first = (totalCents * 50n + 50n) / 100n;
+    const second = (totalCents * 30n + 50n) / 100n;
+    const final = totalCents - first - second;
+    await tx.insert(paymentMilestones).values([
+      { quotationId: quote.id, projectId: data.projectId || null, label: "Project commencement", percentage: "50.00", amount: money(first), sortOrder: 0 },
+      { quotationId: quote.id, projectId: data.projectId || null, label: "Design and development milestone approval", percentage: "30.00", amount: money(second), sortOrder: 1 },
+      { quotationId: quote.id, projectId: data.projectId || null, label: "Final handover and launch", percentage: "20.00", amount: money(final), sortOrder: 2 }
+    ]);
     return quote;
   });
 
@@ -166,4 +176,60 @@ export async function getQuotation(quotationId: string) {
   const items = await db.select().from(quotationItems).where(eq(quotationItems.quotationId, id)).orderBy(quotationItems.sortOrder);
   const milestones = await db.select().from(paymentMilestones).where(eq(paymentMilestones.quotationId, id)).orderBy(paymentMilestones.sortOrder);
   return { ...quote, items, milestones };
+}
+
+
+export async function updateQuotation(quotationId: string, input: unknown) {
+  await assertDashboardAdmin();
+  const id = z.string().uuid().parse(quotationId);
+  const data = quotationInput.parse(input);
+  const subtotalCents = data.items.reduce((sum, item) => sum + lineCents(item.quantity, item.unitPrice), 0n);
+  const discountCents = cents(data.discount);
+  const taxCents = cents(data.tax);
+  if (discountCents > subtotalCents) throw new Error("Discount cannot exceed subtotal");
+  const totalCents = subtotalCents - discountCents + taxCents;
+  if (totalCents < 0n) throw new Error("Quotation total cannot be negative");
+  const db = getDb();
+
+  await db.transaction(async (tx) => {
+    const [existing] = await tx.select({ id: quotations.id }).from(quotations).where(eq(quotations.id, id)).limit(1);
+    if (!existing) throw new Error("Quotation not found");
+    await tx.update(quotations).set({
+      clientId: data.clientId, projectId: data.projectId || null, title: data.title,
+      scope: data.scope || null, currency: data.currency,
+      subtotal: money(subtotalCents), discount: money(discountCents), tax: money(taxCents),
+      total: money(totalCents), validUntil: data.validUntil || null,
+      terms: data.terms || null, updatedAt: new Date()
+    }).where(eq(quotations.id, id));
+    await tx.delete(quotationItems).where(eq(quotationItems.quotationId, id));
+    await tx.insert(quotationItems).values(data.items.map((item, index) => ({
+      quotationId: id, description: item.description, quantity: item.quantity,
+      unit: item.unit, unitPrice: item.unitPrice,
+      lineTotal: money(lineCents(item.quantity, item.unitPrice)), sortOrder: index
+    })));
+    const first = (totalCents * 50n + 50n) / 100n;
+    const second = (totalCents * 30n + 50n) / 100n;
+    const final = totalCents - first - second;
+    await tx.delete(paymentMilestones).where(and(eq(paymentMilestones.quotationId, id), eq(paymentMilestones.status, "pending")));
+    await tx.insert(paymentMilestones).values([
+      { quotationId: id, projectId: data.projectId || null, label: "Project commencement", percentage: "50.00", amount: money(first), sortOrder: 0 },
+      { quotationId: id, projectId: data.projectId || null, label: "Design and development milestone approval", percentage: "30.00", amount: money(second), sortOrder: 1 },
+      { quotationId: id, projectId: data.projectId || null, label: "Final handover and launch", percentage: "20.00", amount: money(final), sortOrder: 2 }
+    ]);
+  });
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/quotations");
+  revalidatePath(`/dashboard/quotations/${id}`);
+}
+
+export async function updateMilestoneStatus(milestoneId: string, status: "pending" | "paid" | "overdue" | "waived") {
+  await assertDashboardAdmin();
+  const id = z.string().uuid().parse(milestoneId);
+  const [updated] = await getDb().update(paymentMilestones).set({
+    status, paidAt: status === "paid" ? new Date() : null, updatedAt: new Date()
+  }).where(eq(paymentMilestones.id, id)).returning({ id: paymentMilestones.id });
+  if (!updated) throw new Error("Payment milestone not found");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/projects");
+  revalidatePath("/dashboard/quotations");
 }
