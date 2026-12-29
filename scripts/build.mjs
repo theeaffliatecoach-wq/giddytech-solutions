@@ -9,6 +9,11 @@ function run(args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+// Run financial arithmetic tests before any build-time database changes.
+const tests = spawnSync(process.execPath, ["--test", "tests/financial-integrity.test.mjs"], { stdio: "inherit" });
+if (tests.error) throw tests.error;
+if (tests.status !== 0) process.exit(tests.status ?? 1);
+
 // Neon creates an isolated branch for each Vercel Preview deployment.
 // Apply schema changes only there; never mutate Production during a build.
 if (process.env.VERCEL_ENV === "preview") {
