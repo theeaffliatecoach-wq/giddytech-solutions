@@ -8,7 +8,10 @@ const nextConfig: NextConfig = {
   ...(isGitHubPages ? { output: "export" as const } : {}),
   trailingSlash: true,
   basePath: isGitHubPages ? "/giddytech-solutions" : "",
-  images: { unoptimized: true }
+  images: { unoptimized: true },
+  outputFileTracingIncludes: {
+    "/api/dashboard/quotations/[id]/pdf": ["./node_modules/pdfkit/data/**/*"]
+  }
 };
 
 export default nextConfig;
