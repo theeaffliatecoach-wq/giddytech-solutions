@@ -29,6 +29,6 @@
     "@types/pdfkit": "^0.17.3"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": "22.x"
   }
 }
