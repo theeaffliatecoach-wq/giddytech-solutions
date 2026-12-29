@@ -9,7 +9,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   await assertDashboardAdmin();
-  const { id } = await context.params;
+  const { id: rawId } = await context.params;
+  const parsedId = z.string().uuid().safeParse(rawId);
+  if (!parsedId.success) return Response.json({ error: "Invalid quotation identifier" }, { status: 400 });
+  const id = parsedId.data;
   const db = getDb();
   const [quote] = await db.select().from(quotations).where(eq(quotations.id, id)).limit(1);
   if (!quote) return Response.json({ error: "Quotation not found" }, { status: 404 });
@@ -30,7 +33,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const blue = "#315f9f";
   const muted = "#62738a";
   const currency = quote.currency === "KES" ? "KSh" : "USD";
-  const amount = (value: string) => `${currency} ${Number(value).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const amount = (value: string) => { const [whole, fraction = "00"] = value.split("."); return `${currency} ${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",")}.${fraction.padEnd(2, "0").slice(0, 2)}`; };
 
   doc.fillColor(navy).font("Helvetica-Bold").fontSize(22).text("GiddyTech Solutions", { continued: false });
   doc.fillColor(blue).font("Helvetica").fontSize(9).text("SOFTWARE ENGINEERING · WEB APPLICATIONS · BUSINESS AUTOMATION");
