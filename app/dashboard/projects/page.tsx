@@ -12,7 +12,7 @@ export default async function ProjectsPage() {
    <section className="workspace-panel"><h2>Project register <span>{records.length}</span></h2>
     {records.length===0?<p className="workspace-empty">No projects have been created yet.</p>:<div className="workspace-list">{records.map(project=><article key={project.id} className="workspace-record">
      <div><strong>{project.name}</strong><small>{clientNames.get(project.clientId)||"Client record"}</small><small>{project.startDate?"Start "+project.startDate:"Start date not set"} · {project.dueDate?"Due "+project.dueDate:"No due date"}</small></div>
-     <div className="workspace-contact"><span className={project.status==="completed"?"status-active":"status-muted"}>{project.status.replaceAll("_"," ")}</span><details><summary>Edit project</summary><ProjectForm clients={clients.map(client=>({id:client.id,name:client.name}))} initial={{...project,status:project.status}}/></details></div>
+     <div className="workspace-contact"><span className={project.status==="completed"?"status-active":"status-muted"}>{project.status.replaceAll("_"," ")}</span><details><summary>Edit project</summary><ProjectForm clients={allClients.map(client=>({id:client.id,name:client.name}))} initial={{...project,status:project.status}}/></details></div>
     </article>)}</div>}
    </section>
   </div>
