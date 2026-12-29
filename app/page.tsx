@@ -21,6 +21,7 @@ const steps = [
 export default function Home() {
   return (
     <main>
+      <div className="scroll-progress" aria-hidden="true" />
       <CodeAtmosphere />
       <MotionEffects />
       <header className="header">
