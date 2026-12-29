@@ -35,6 +35,8 @@ export default function CodeAtmosphere() {
     if (!canvas || !ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frameInterval = window.innerWidth <= 700 ? 1000 / 30 : 1000 / 40;
+    let lastFrame = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -83,11 +85,16 @@ export default function CodeAtmosphere() {
     };
 
     const draw = (time: number) => {
-      const dt = Math.min(time - (last || time), 32);
+      if (document.hidden) return;
+      if (!reduceMotion && time - lastFrame < frameInterval) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      const dt = Math.min(Math.max(0, time - (last || time)), 40);
       last = time;
-      // Keep the atmosphere alive even when the OS requests reduced motion.
-      // In that mode, run the same scene at a gentler pace instead of freezing it.
-      const motionScale = reduceMotion ? 0.28 : 1;
+      lastFrame = time;
+      // Respect reduced-motion preferences while preserving the technical backdrop.
+      const motionScale = reduceMotion ? 0 : 1;
       elapsed += dt * motionScale;
       pointerX += (targetX - pointerX) * .035;
       pointerY += (targetY - pointerY) * .035;
@@ -219,20 +226,35 @@ export default function CodeAtmosphere() {
       ctx.fillStyle = beam;
       ctx.fillRect(0, scanY - 55, width, 110);
 
-      frame = requestAnimationFrame(draw);
+      if (!reduceMotion) frame = requestAnimationFrame(draw);
+    };
+
+    const onResize = () => {
+      resize();
+      if (reduceMotion) draw(0);
+    };
+    const onVisibilityChange = () => {
+      if (!document.hidden && !reduceMotion) {
+        last = 0;
+        lastFrame = 0;
+        frame = requestAnimationFrame(draw);
+      }
     };
 
     resize();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
-    frame = requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    if (reduceMotion) draw(0);
+    else frame = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 
