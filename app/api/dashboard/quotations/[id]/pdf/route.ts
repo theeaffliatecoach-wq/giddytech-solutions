@@ -46,7 +46,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   // next.config.ts traces this asset into the serverless function bundle.
   const logoPath = join(process.cwd(), "public", "brand", "giddytech-solutions-logo.png");
   const logo = readFileSync(logoPath);
-  doc.image(logo, 52, 28, { fit: [145, 172], align: "left", valign: "center" });
+  doc.image(logo, 52, 28, { fit: [145, 172], valign: "center" });
   doc.moveTo(52, 211).lineTo(543, 211).strokeColor("#dce3ed").lineWidth(0.8).stroke();
   doc.y = 226;
   doc.fillColor(navy).font("Helvetica-Bold").fontSize(24).text("QUOTATION");
