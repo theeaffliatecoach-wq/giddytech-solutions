@@ -31,6 +31,7 @@ export default function Home() {
         </a>
         <nav aria-label="Main navigation">
           <a href="#services">Services</a><a href="#work">Selected work</a><a href="#approach">Approach</a>
+          <a className="admin-link" href="/sign-in">Admin sign in</a>
           <a className="navbutton" href="#contact">Discuss a project ↗</a>
         </nav>
       </header>
