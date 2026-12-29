@@ -650,3 +650,111 @@ main > :not(.code-atmosphere) {
   flex: 0 0 20px;
   fill: currentColor;
 }
+
+
+/* Final motion polish: continuous progress, layered interaction and clear depth. */
+.scroll-progress {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #3978ff 0%, #83aaff 48%, #b9d4ff 100%);
+  box-shadow: 0 0 14px rgb(91 145 255 / 55%);
+  pointer-events: none;
+  will-change: transform;
+}
+.header {
+  transition: min-height .28s ease, background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+.header.header-scrolled {
+  min-height: 72px;
+  background: rgb(7 15 27 / 94%);
+  border-bottom-color: rgb(112 157 224 / 35%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+.header nav a:not(.navbutton) {
+  position: relative;
+  transition: color .2s ease;
+}
+.header nav a:not(.navbutton)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transition: right .24s ease;
+}
+.header nav a:not(.navbutton):hover::after { right: 0; }
+.brand .mark {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(151 187 255 / 18%), 0 7px 22px rgb(57 120 255 / 22%);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.brand:hover .mark {
+  transform: translateY(-2px) rotate(-4deg);
+  box-shadow: 0 0 0 1px rgb(173 202 255 / 40%), 0 10px 28px rgb(57 120 255 / 38%);
+}
+.primary, .navbutton, .lightbutton, .secondary, .whatsapp-button {
+  transition: transform .22s ease, background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.primary:hover, .navbutton:hover, .lightbutton:hover, .secondary:hover, .whatsapp-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 20%);
+}
+.motion-reveal {
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.service {
+  position: relative;
+  overflow: hidden;
+}
+.service::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #3978ff, #a8c6ff);
+  transition: transform .35s ease;
+}
+.service:hover::before { transform: scaleX(1); }
+.project {
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .3s ease, box-shadow .3s ease;
+}
+.project:hover { transform: translateY(-4px); }
+.art { background-size: 140% 140%; transition: background-position .7s ease; }
+.project:hover .art { background-position: 100% 100%; }
+.codecard { border-color: rgb(104 151 218 / 48%); }
+.codecard:hover {
+  border-color: rgb(145 183 246 / 78%);
+  box-shadow: 0 28px 75px rgb(0 0 0 / 34%), 0 0 34px rgb(57 120 255 / 14%);
+}
+.terminal-window { transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+.terminal-window:hover {
+  border-color: #668fc8;
+  box-shadow: 0 28px 72px rgb(0 0 0 / 36%), 0 0 42px rgb(54 116 205 / 16%);
+}
+.pills span { transition: transform .22s ease, border-color .22s ease, background-color .22s ease; }
+.contact .lightbutton:hover { box-shadow: 0 12px 28px rgb(3 15 39 / 25%); }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { box-shadow: none; }
+  .header, .brand .mark, .primary, .navbutton, .lightbutton, .secondary,
+  .whatsapp-button, .service, .project, .art, .terminal-window, .pills span {
+    transition: none !important;
+  }
+  .service:hover, .project:hover, .steps article:hover, .primary:hover,
+  .navbutton:hover, .lightbutton:hover, .secondary:hover, .whatsapp-button:hover {
+    transform: none !important;
+  }
+}
