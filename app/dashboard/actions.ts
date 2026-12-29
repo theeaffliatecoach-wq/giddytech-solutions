@@ -200,8 +200,9 @@ export async function updateQuotation(quotationId: string, input: unknown) {
   }
 
   await db.transaction(async (tx) => {
-    const [existing] = await tx.select({ id: quotations.id }).from(quotations).where(eq(quotations.id, id)).limit(1);
+    const [existing] = await tx.select({ id: quotations.id, status: quotations.status }).from(quotations).where(eq(quotations.id, id)).limit(1);
     if (!existing) throw new Error("Quotation not found");
+    if (existing.status !== "draft") throw new Error("Only draft quotations can be edited. Create a revised quotation instead.");
     await tx.update(quotations).set({
       clientId: data.clientId, projectId: data.projectId || null, title: data.title,
       scope: data.scope || null, currency: data.currency,
@@ -238,7 +239,11 @@ export async function updateMilestoneStatus(milestoneId: string, status: "pendin
   await assertDashboardAdmin();
   const id = z.string().uuid().parse(milestoneId);
   const safeStatus = z.enum(["pending", "paid", "overdue", "waived"]).parse(status);
-  const [updated] = await getDb().update(paymentMilestones).set({
+  const db = getDb();
+  const [current] = await db.select({ status: paymentMilestones.status }).from(paymentMilestones).where(eq(paymentMilestones.id, id)).limit(1);
+  if (!current) throw new Error("Payment milestone not found");
+  if (current.status === "paid" && safeStatus !== "paid") throw new Error("A recorded payment cannot be reversed from this dashboard.");
+  const [updated] = await db.update(paymentMilestones).set({
     status: safeStatus, paidAt: safeStatus === "paid" ? new Date() : null, updatedAt: new Date()
   }).where(eq(paymentMilestones.id, id)).returning({ id: paymentMilestones.id });
   if (!updated) throw new Error("Payment milestone not found");
