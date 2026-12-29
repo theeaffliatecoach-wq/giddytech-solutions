@@ -108,7 +108,7 @@ export default function Home() {
         <a className="contact-phone" href="tel:+254703628411">Call: +254 703 628 411</a>
         <a
           className="whatsapp-button"
-          href="https://wa.me/254703628411?text=Hello%2C%20GiddyTech%20Solutions%21%20I%27d%20like%20to%20enquire%20about%20your%20software%20development%20services.%20Please%20share%20more%20information."
+          href="https://wa.me/254703628411?text=Hello%2C%20GiddyTech%20Solutions!%20I%E2%80%99m%20interested%20in%20your%20services%20and%20would%20like%20to%20discuss%20how%20we%20can%20work%20together%20on%20my%20project."
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Start a WhatsApp chat with GiddyTech Solutions"
