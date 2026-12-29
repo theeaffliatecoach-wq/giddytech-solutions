@@ -31,7 +31,7 @@ const quotationInput = z.object({
   currency: z.enum(["KES", "USD"]),
   discount: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
   tax: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
-  validUntil: z.string().optional(),
+  validUntil: z.string().optional().refine((value) => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value), "Invalid validity date"),
   terms: z.string().max(12000).optional(),
   items: z.array(itemInput).min(1).max(100)
 });
@@ -230,7 +230,7 @@ export async function updateMilestoneStatus(milestoneId: string, status: "pendin
   await assertDashboardAdmin();
   const id = z.string().uuid().parse(milestoneId);
   const [updated] = await getDb().update(paymentMilestones).set({
-    status, paidAt: status === "paid" ? new Date() : null, updatedAt: new Date()
+    status: safeStatus, paidAt: safeStatus === "paid" ? new Date() : null, updatedAt: new Date()
   }).where(eq(paymentMilestones.id, id)).returning({ id: paymentMilestones.id });
   if (!updated) throw new Error("Payment milestone not found");
   revalidatePath("/dashboard");
