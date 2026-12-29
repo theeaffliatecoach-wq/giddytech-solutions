@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getQuotation, listClients } from "../actions";
+import { getQuotation, listClients } from "../../actions";
 import { MilestoneStatus } from "./milestone-status";
 export const dynamic = "force-dynamic";
 
