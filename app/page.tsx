@@ -1,6 +1,7 @@
 import CommandTerminal from "../components/CommandTerminal";
 import MotionEffects from "../components/MotionEffects";
 import CodeAtmosphere from "../components/CodeAtmosphere";
+import MotionExperienceNote from "../components/MotionExperienceNote";
 const services = [
   { n: "01", title: "Web development", text: "Responsive business websites and web applications built around clear user needs.", stack: "Next.js · React · TypeScript" },
   { n: "02", title: "Backend engineering", text: "APIs, application logic, database-backed services and integrations.", stack: "Python · NestJS · Node.js · PostgreSQL" },
@@ -48,6 +49,8 @@ export default function Home() {
           <div className="codefoot">ENGINEERING WITH INTENT <span>001 — 2027</span></div>
         </div>
       </section>
+
+      <MotionExperienceNote />
 
       <CommandTerminal />
 
