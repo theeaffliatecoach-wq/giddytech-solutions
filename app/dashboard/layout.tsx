@@ -13,9 +13,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         <Link className="dashboard-brand" href="/">GiddyTech <span>Solutions</span></Link>
         <p className="dashboard-nav-label">WORKSPACE</p>
         <Link className="dashboard-nav-active" href="/dashboard">Overview</Link>
-        <span className="dashboard-nav-disabled">Clients <small>Coming next</small></span>
-        <span className="dashboard-nav-disabled">Quotations <small>Coming next</small></span>
-        <span className="dashboard-nav-disabled">Projects <small>Coming next</small></span>
+        <Link className="dashboard-nav-active" href="/dashboard/clients">Clients</Link>
+        <Link className="dashboard-nav-active" href="/dashboard/quotations">Quotations</Link>
+        <Link className="dashboard-nav-active" href="/dashboard/projects">Projects</Link>
         <div className="dashboard-sidebar-foot">PRIVATE ADMIN AREA</div>
       </aside>
       <div className="dashboard-main">
