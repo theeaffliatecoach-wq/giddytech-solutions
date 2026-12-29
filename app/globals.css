@@ -28,6 +28,8 @@ a:focus-visible { outline: 3px solid #a9c5ff; outline-offset: 4px; border-radius
 .header nav { display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 600; color: #c3cee0; }
 .header nav a:not(.navbutton):hover, .contact-phone:hover, .contact-github:hover { color: white; }
 .navbutton { background: var(--blue-strong); color: white; padding: 12px 17px; border-radius: 7px; }
+.admin-link { color: #a9bad2; font-size: 13px; font-weight: 600; padding: 8px 2px; white-space: nowrap; }
+.admin-link:hover { color: white; }
 .navbutton:hover, .primary:hover { background: #5b91ff; }
 .hero { min-height: 600px; padding: 88px 0; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 58px; }
 .eyebrow { font: 12px 'DM Mono'; letter-spacing: 1.5px; color: var(--blue); margin: 0 0 18px; line-height: 1.5; }
@@ -133,7 +135,8 @@ a:focus-visible { outline: 3px solid #a9c5ff; outline-offset: 4px; border-radius
   body { font-size: 16px; }
   .header { min-height: 72px; padding: 0 5%; }
   .header nav { gap: 0; }
-  .header nav > a:not(.navbutton) { display: none; }
+  .header nav > a:not(.navbutton):not(.admin-link) { display: none; }
+  .admin-link { font-size: 12px; padding: 8px 9px; }
   .navbutton { font-size: 13px; padding: 10px 12px; }
   .wrap { width: 90%; }
   .hero { padding: 60px 0; gap: 38px; }
